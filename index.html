@@ -92,7 +92,7 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .num button{border:0;background:var(--sup);color:var(--ink);border-radius:9px;min-width:40px;min-height:40px;font:600 16px Inter;cursor:pointer}
 .num output{min-width:4.5em;text-align:center;font-weight:600}
 select{font:16px Inter;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
-@media print{header,main>section:not(#part),#part .opts,#part .small,#part .pbar,#part h2+p,details{display:none!important}#part{display:block!important}body{background:#fff}#score{padding:0}.pref{display:block!important}}
+@media print{@page{size:A4;margin:12mm}header,main>section:not(#part),#part .opts,#part .small,#part .pbar,#part h2+p,#part .lyr,#upd,details{display:none!important}#score svg{max-width:100%!important;height:auto;break-inside:avoid;display:block}#score{border-radius:0}#part{display:block!important}body{background:#fff}#score{padding:0}.pref{display:block!important}}
 .pref{display:none;text-align:right;font-size:8px;color:#666677}
 .tsel{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .tsel input{width:5.2em;font:600 17px Inter,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
@@ -111,7 +111,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD09_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD10_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -186,7 +186,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD09_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD10_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1779,9 +1779,13 @@ $('pgo').addEventListener('click', async () => {
   pprog(null); $('pgo').disabled = false;
 });
 // largeur réelle de la partition (pas de réduction) : les paroles gardent une taille lisible
-function scoreW() { return Math.max(280, ($('score').clientWidth || $('part').clientWidth) - 30); }
-function perLine() { const ly = pst.lyr && pst.lyr.length; return Math.max(1, Math.min(4, Math.floor(scoreW() / (ly ? 330 : 190)))); }
-let rsz = 0; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (st.score) drawScore(); }, 300); });
+let printing = false;
+function scoreW() { if (printing) return 640; return Math.max(280, ($('score').clientWidth || $('part').clientWidth) - 30); }
+// impression : largeur d'une page A4, deux mesures par ligne avec paroles, quatre sans
+addEventListener('beforeprint', () => { if (!st.score) return; printing = true; drawScore(); });
+addEventListener('afterprint', () => { if (!printing) return; printing = false; drawScore(); });
+function perLine() { const ly = pst.lyr && pst.lyr.length; if (printing) return ly ? 2 : 4; return Math.max(1, Math.min(4, Math.floor(scoreW() / (ly ? 330 : 190)))); }
+let rsz = 0; addEventListener('resize', () => { if (printing) return; clearTimeout(rsz); rsz = setTimeout(() => { if (st.score) drawScore(); }, 300); });
 // Habillage façon pages ACC_ : couleurs (tierce verte, septième rouge, basse bleue), noms et degrés
 const NS = 'http://www.w3.org/2000/svg';
 function label(svg, x, y, txt, o = {}) {
@@ -1832,7 +1836,7 @@ function drawScore() {
   [...$('pstyle').children].forEach(c => c.classList.toggle('on', c.dataset.v === r.style));
   $('bpm').textContent = Math.round(r.bpm) + ' bpm';
   $('score').classList.remove('hide'); $('popts').classList.remove('hide');
-  const tunes = ABCJS.renderAbc('score', r.abc, { staffwidth: scoreW(), scale: 1, add_classes: true, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { vocalfont: 'Inter 11', annotationfont: 'Inter 11', gchordfont: 'Inter 14 bold', measurefont: 'Inter 10 italic' } });
+  const tunes = ABCJS.renderAbc('score', r.abc, { staffwidth: scoreW(), scale: 1, add_classes: true, oneSvgPerLine: printing, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { vocalfont: 'Inter 11', annotationfont: 'Inter 11', gchordfont: 'Inter 14 bold', measurefont: 'Inter 10 italic' } });
   try { decorate(tunes[0], r.meta); } catch (e) { console.error(e); }
   const kn = Core.keyName(st.keyInfo.best);
   $('pinfo').textContent = 'Passage de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + ' · ' + kn.lettre + ' · ' + r.nBars + ' mesures · ' + r.nNotes + ' notes repérées. Accompagnement « ' + (r.style || '') + ' » : basse et accords sur les temps, à adapter au morceau. Si les mesures semblent deux fois trop longues ou trop courtes, touchez ×2 ou ÷2.';
@@ -1851,7 +1855,7 @@ $('bx2').addEventListener('click', () => setBpm(pst.bpm * 2));
 $('bd2').addEventListener('click', () => setBpm(pst.bpm / 2));
 const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 if (framed) $('pprint').classList.add('hide');
-$('pprint').addEventListener('click', () => window.print());
+$('pprint').addEventListener('click', () => { printing = true; drawScore(); setTimeout(() => { window.print(); }, 50); });
 // ---------- Paroles ----------
 const textWords = t => t.split(/[\s-]+/).filter(Boolean).map(w => ({ w }));
 $('lput').addEventListener('click', () => { const t = $('ltext').value.trim(); pst.lyr = t ? textWords(t) : null; pst.lsh = 0; $('lsh').textContent = 'décalage 0'; drawScore(); });
@@ -1900,7 +1904,7 @@ $('lauto').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD09_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD10_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
