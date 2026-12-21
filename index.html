@@ -110,7 +110,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD06_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD07_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -154,7 +154,9 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
    <button class="btn" id="pp" type="button">▶ Lecture</button>
    <input type="range" id="seek" min="0" max="100" step="0.1" value="0" aria-label="Position dans le morceau">
    <span class="time" id="time">0:00 / 0:00</span>
+   <button class="btn" id="mark" type="button" style="background:var(--acc)">Partition : début ici</button>
   </div>
+  <p class="small" id="markinfo">Pendant l'écoute, touchez « Partition : début ici » au moment où le passage commence, puis « Fin ici » quand il se termine : la partition de ce passage se crée toute seule.</p>
  </section>
 
  <section id="opt" class="hide">
@@ -183,7 +185,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD06_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD07_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1537,7 +1539,7 @@ async function toMono22k(buf) {
   }
 }
 async function analyzeBuffer(buf, name) {
-  st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false;
+  st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false; markA = null; $('mark').textContent = 'Partition : début ici';
   ['score', 'popts'].forEach(i => $(i).classList.add('hide')); $('pinfo').textContent = '';
   status('Préparation du son…', 0.05);
   let { x, sr } = await toMono22k(buf);
@@ -1662,6 +1664,25 @@ document.querySelectorAll('.here').forEach(btn => btn.addEventListener('click', 
   if (btn.dataset.f === 'pa' && parseT($('pb').value) <= t) $('pb').value = fmt(Math.min(st.buf.duration, t + 60));
   showLen();
 }));
+let markA = null;
+$('mark').addEventListener('click', () => {
+  if (!st.buf) return;
+  const t = Math.min(now(), st.buf.duration);
+  if (markA == null) {
+    markA = t; $('pa').value = fmt(t);
+    $('mark').textContent = 'Fin ici et créer la partition';
+    $('markinfo').textContent = 'Début noté à ' + fmt(t) + '. Touchez « Fin ici » quand le passage se termine.';
+    if (!st.playing) startPlay(t);
+  } else {
+    const a = markA; markA = null;
+    $('pa').value = fmt(a); $('pb').value = fmt(Math.max(a + 2, t)); showLen();
+    $('mark').textContent = 'Partition : début ici';
+    $('markinfo').textContent = 'Passage de ' + fmt(a) + ' à ' + fmt(Math.max(a + 2, t)) + ' : partition en cours de création plus bas.';
+    stopPlay();
+    $('part').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('pgo').click();
+  }
+});
 $('pall').addEventListener('click', () => { if (!st.buf) return; $('pa').value = '0:00'; $('pb').value = fmt(st.buf.duration); showLen(); });
 function updTime2() { const d = st.buf ? st.buf.duration : 0, t = Math.min(now(), d); $('time').textContent = fmt(t) + ' / ' + fmt(d); if (document.activeElement !== $('seek')) $('seek').value = t.toFixed(1); }
 let lastIdx = -1;
@@ -1794,7 +1815,7 @@ $('lauto').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD06_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD07_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
