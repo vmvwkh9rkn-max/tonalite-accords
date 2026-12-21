@@ -111,7 +111,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD08_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD09_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -186,7 +186,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD08_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD09_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -656,6 +656,18 @@ const Partition = (() => {
     for (let l = bl - 2; l <= bl + 2; l++) { const s = A(l) + 0.5 * A(2 * l) + 0.25 * A(4 * l); if (s > fs) { fs = s; fine = l; } }
     return 60 * fps / fine;
   }
+  // Tempo trop lent (mesures doublées ou triplées) : on garde le multiple ×2 ou ×3 le plus régulier, entre 60 et 180
+  function fixSlow(env, bpm, fps = 100) {
+    if (bpm >= 60) return bpm;
+    const n = env.length, ac = l => { let s = 0; for (let i = 0; i + l < n; i++) s += env[i] * env[i + l]; return s; };
+    let best = bpm * 2, bs = -1;
+    for (const k of [2, 3, 4]) {
+      const b = bpm * k; if (b < 60 || b > 180) continue;
+      const l = Math.round(60 * fps / b), sc = ac(l) + 0.5 * ac(2 * l);
+      if (sc > bs) { bs = sc; best = b; }
+    }
+    return best;
+  }
   // Suivi des temps par programmation dynamique (Ellis 2007)
   function trackBeats(env, bpm, fps = 100) {
     const n = env.length, T = 60 * fps / bpm;
@@ -1011,7 +1023,7 @@ const Partition = (() => {
     const meter = opt.meter || 4;
     const fps = 100;
     const env = onsetEnvelope(notes, opt.t1 + 1, fps);
-    const bpm = opt.bpm || estimateTempo(env.subarray(Math.floor(opt.t0 * fps)), fps);
+    const bpm = opt.bpm || fixSlow(env, estimateTempo(env.subarray(Math.floor(opt.t0 * fps)), fps), fps);
     let beats = trackBeats(env, bpm, fps).filter(b => b >= opt.t0 - 0.2 && b < opt.t1);
     beats = extendBeats(beats, notes.length ? Math.min(notes[0].t, opt.t0) : opt.t0, opt.t1, bpm);
     // premier temps fort : celui qui aligne le mieux les changements d'accord et les basses
@@ -1050,7 +1062,7 @@ const Partition = (() => {
     const hasLyr = md.some(e => e.syl);
     // chiffrage : au-dessus de la mélodie, au temps où l'accord change
     const marks = new Map();
-    for (const e of (AC ? [...AC.L, ...AC.M] : mg)) if (e.cs) { const k = e.s; if (!marks.has(k)) marks.set(k, e.cs + '  ' + e.deg); delete e.cs; delete e.deg; }
+    for (const e of (AC ? [...AC.L, ...AC.M] : mg)) if (e.cs) { const k = e.s; if (!marks.has(k)) marks.set(k, (e.cs + '  ' + e.deg).replace(/♭/g, 'b').replace(/♯/g, '#')); delete e.cs; delete e.deg; }
     const chordAt = sl => { if (AC) return AC.ch[Math.floor(sl / 2)] || null; const t = bb[Math.floor(sl / 2)]; return t == null ? null : segs.find(x => t >= x.start && t < x.end) || null; };
     const R = voiceBars(md, nBars, perBar, ki, { withLyr: hasLyr, marks, chordAt, kind: 'mel' });
     const L = voiceBars(AC ? AC.L : mg, nBars, perBar, ki, { chordAt, kind: 'lh' });
@@ -1888,7 +1900,7 @@ $('lauto').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD08_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD09_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
