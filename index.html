@@ -107,7 +107,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD04_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD05_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -180,7 +180,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD04_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD05_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le passage puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1694,7 +1694,10 @@ $('pgo').addEventListener('click', async () => {
   }
   pprog(null); $('pgo').disabled = false;
 });
-function perLine() { return innerWidth < 560 || (pst.lyr && pst.lyr.length) ? 2 : 4; }
+// largeur réelle de la partition (pas de réduction) : les paroles gardent une taille lisible
+function scoreW() { return Math.max(280, ($('score').clientWidth || $('part').clientWidth) - 30); }
+function perLine() { const ly = pst.lyr && pst.lyr.length; return Math.max(1, Math.min(4, Math.floor(scoreW() / (ly ? 330 : 190)))); }
+let rsz = 0; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { if (st.score) drawScore(); }, 300); });
 function drawScore() {
   if (!st.notes) return;
   const r = Partition.build(st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, style: pst.style, lyrics: pst.lyr, lyrShift: pst.lsh, perLine: perLine() });
@@ -1703,7 +1706,7 @@ function drawScore() {
   [...$('pstyle').children].forEach(c => c.classList.toggle('on', c.dataset.v === r.style));
   $('bpm').textContent = Math.round(r.bpm) + ' bpm';
   $('score').classList.remove('hide'); $('popts').classList.remove('hide');
-  ABCJS.renderAbc('score', r.abc, { responsive: 'resize', add_classes: true, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { vocalfont: 'Inter 12', annotationfont: 'Inter 11', gchordfont: 'Inter 13 bold', measurefont: 'Inter 10 italic' } });
+  ABCJS.renderAbc('score', r.abc, { staffwidth: scoreW(), scale: 1, add_classes: true, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { vocalfont: 'Inter 11', annotationfont: 'Inter 11', gchordfont: 'Inter 13 bold', measurefont: 'Inter 10 italic' } });
   const kn = Core.keyName(st.keyInfo.best);
   $('pinfo').textContent = 'Passage de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + ' · ' + kn.lettre + ' · ' + r.nBars + ' mesures · ' + r.nNotes + ' notes repérées. Accompagnement « ' + (r.style || '') + ' » : basse et accords sur les temps, à adapter au morceau. Si les mesures semblent deux fois trop longues ou trop courtes, touchez ×2 ou ÷2.';
   lastBar = -1;
@@ -1770,7 +1773,7 @@ $('lauto').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD04_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD05_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
