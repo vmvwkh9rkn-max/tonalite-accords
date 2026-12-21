@@ -111,7 +111,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD11_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD12_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -186,7 +186,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD11_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD12_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -229,6 +229,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
      <span class="num"><button type="button" id="lprev" aria-label="Décaler les paroles d'une note vers la gauche">◀</button><output id="lsh">décalage 0</output><button type="button" id="lnext" aria-label="Décaler les paroles d'une note vers la droite">▶</button></span>
      <button class="btn alt2" id="lclr" type="button">Effacer</button>
     </div>
+    <p class="note hide" id="lstat" aria-live="polite"></p>
    </div>
   </div>
   <div id="score" class="hide"></div>
@@ -1874,7 +1875,7 @@ const shiftL = d => { pst.lsh = Math.max(0, pst.lsh + d); $('lsh').textContent =
 $('lprev').addEventListener('click', () => shiftL(-1));
 $('lnext').addEventListener('click', () => shiftL(1));
 let asr = null;
-const linfo = m => $('linfo').textContent = m;
+const linfo = m => { $('linfo').textContent = m; $('lstat').textContent = m; $('lstat').classList.remove('hide'); };
 // Reconnaissance de la voix du passage : mots avec leurs temps
 async function recognize() {
   linfo('Chargement du module de reconnaissance…');
@@ -1890,7 +1891,7 @@ async function recognize() {
   const out = await asr(y, opt);
   const words = [];
   for (const c of (out.chunks || [])) {
-    const w = c.text.trim(); if (!w) continue;
+    const w = c.text.trim(); if (!w || !/\p{L}/u.test(w)) continue;
     if (/^['’]/.test(w) && words.length) { words[words.length - 1].w += w.replace('’', "'"); continue; }
     words.push({ w, a: c.timestamp[0] + pst.t0, b: (c.timestamp[1] ?? c.timestamp[0] + 0.3) + pst.t0 });
   }
@@ -1917,7 +1918,12 @@ function alignText(txt, rec) {
   }
   // mots sans correspondance : temps répartis entre les voisins calés
   const idx = t.map((x, k) => x ? k : -1).filter(k => k >= 0);
-  if (!idx.length) return { words: null, matched };
+  if (!idx.length) {
+    // aucun mot retrouvé : texte réparti régulièrement sur la durée où la voix est entendue
+    if (!rec.length || rec[rec.length - 1].b - rec[0].a < 0.3 * ((pst.t1 || 0) - (pst.t0 || 0))) return { words: null, matched };
+    const a0 = rec[0].a, b0 = Math.max(rec[rec.length - 1].b, a0 + 0.4 * n), dt = (b0 - a0) / n;
+    return { words: txt.map((x, k) => ({ w: x.w, a: a0 + k * dt, b: a0 + k * dt + Math.min(0.3, dt) })), matched, spread: true };
+  }
   for (let k = 0; k < n; k++) if (!t[k]) {
     const p = idx.filter(q => q < k).pop(), q = idx.find(q => q > k);
     let a;
@@ -1929,7 +1935,7 @@ function alignText(txt, rec) {
   return { words: txt.map((x, k) => ({ w: x.w, a: t[k][0], b: t[k][1] })), matched };
 }
 $('lauto').addEventListener('click', async () => {
-  if (!st.x || !st.notes) return;
+  if (!st.x || !st.notes) { linfo('Créez d\u2019abord la partition du passage (bouton « Créer la partition »).'); return; }
   $('lauto').disabled = true;
   try {
     const words = await recognize();
@@ -1944,25 +1950,33 @@ $('lauto').addEventListener('click', async () => {
   $('lauto').disabled = false;
 });
 $('lalign').addEventListener('click', async () => {
-  if (!st.x || !st.notes) return;
+  if (!st.x || !st.notes) { linfo('Créez d\u2019abord la partition du passage (bouton « Créer la partition »), puis touchez de nouveau « Caler ce texte sur la voix ».'); return; }
   const txt = textWords($('ltext').value.trim());
-  if (!txt.length) { linfo('Collez d\u2019abord le texte du passage ci-dessous.'); return; }
-  $('lalign').disabled = true;
+  if (!txt.length) { linfo('Collez d\u2019abord le texte du passage dans le champ ci-dessus.'); return; }
+  $('lalign').disabled = true; $('lalign').textContent = 'Calage en cours…';
+  linfo('Calage en cours : chargement du module de reconnaissance (environ 80 Mo la première fois)…');
   try {
     const rec = await recognize();
     const r = alignText(txt, rec);
-    if (!r.words) linfo('La voix n\u2019a pas pu être reconnue sur ce passage : le texte est placé note après note.');
-    else {
+    if (!r.words) {
+      pst.lyr = txt; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
+      drawScore();
+      linfo('La voix n\u2019a pas été assez reconnue sur ce passage : le texte est placé note après note. Utilisez « ◀ » et « ▶ » pour le décaler.');
+    } else if (r.spread) {
+      pst.lyr = r.words; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
+      drawScore();
+      linfo('Voix entendue mais mots peu reconnus (' + rec.map(w => w.w).slice(0, 6).join(' ') + '…) : le texte est réparti sur la durée du chant, de ' + fmt(rec[0].a) + ' à ' + fmt(rec[rec.length - 1].b) + '. Vérifiez la langue choisie ou collez seulement le texte de ce passage.');
+    } else {
       pst.lyr = r.words; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
       drawScore();
       linfo('Texte calé sur la voix : ' + r.matched + ' mots sur ' + txt.length + ' retrouvés dans l\u2019enregistrement, les autres placés entre eux. Les notes jouées sans chant restent sans paroles.');
     }
   } catch (err) { recErr(err); }
-  $('lalign').disabled = false;
+  $('lalign').disabled = false; $('lalign').textContent = 'Caler ce texte sur la voix';
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD11_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD12_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
