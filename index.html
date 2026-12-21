@@ -111,7 +111,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD10_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD11_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -186,7 +186,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD10_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD11_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -224,7 +224,8 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
     <label class="small" for="ltext">Ou collez ou corrigez le texte du passage</label>
     <textarea id="ltext" rows="4" placeholder="Les paroles du passage, dans l'ordre"></textarea>
     <div class="opts">
-     <button class="btn" id="lput" type="button" style="background:var(--band);color:#fff">Placer ce texte</button>
+     <button class="btn main" id="lalign" type="button">Caler ce texte sur la voix</button>
+     <button class="btn" id="lput" type="button" style="background:var(--band);color:#fff">Placer note après note</button>
      <span class="num"><button type="button" id="lprev" aria-label="Décaler les paroles d'une note vers la gauche">◀</button><output id="lsh">décalage 0</output><button type="button" id="lnext" aria-label="Décaler les paroles d'une note vers la droite">▶</button></span>
      <button class="btn alt2" id="lclr" type="button">Effacer</button>
     </div>
@@ -1797,6 +1798,14 @@ function label(svg, x, y, txt, o = {}) {
   t.setAttribute('stroke', '#fff'); t.setAttribute('stroke-width', '3'); t.setAttribute('paint-order', 'stroke'); t.setAttribute('class', 'deco');
   t.textContent = txt; svg.appendChild(t);
 }
+// ♭ et ♯ : police qui contient ces signes (sinon blancs à l'impression dans Safari)
+function fixAccidentals() {
+  document.querySelectorAll('#score text, #score tspan').forEach(t => {
+    if (t.children.length || !/[♭♯]/.test(t.textContent)) return;
+    const parts = t.textContent.split(/([♭♯])/); t.textContent = '';
+    for (const p of parts) { if (!p) continue; const sp = document.createElementNS(NS, 'tspan'); sp.textContent = p; if (/[♭♯]/.test(p)) sp.setAttribute('style', "font-family:'Apple Symbols','Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',serif"); t.appendChild(sp); }
+  });
+}
 function decorate(tune, meta) {
   if (!tune || !meta) return;
   const COL = { '3': '#2E7D32', '7': '#d32f2f' }, BLUE = '#1f4fd1', ORANGE = '#E65100';
@@ -1838,6 +1847,7 @@ function drawScore() {
   $('score').classList.remove('hide'); $('popts').classList.remove('hide');
   const tunes = ABCJS.renderAbc('score', r.abc, { staffwidth: scoreW(), scale: 1, add_classes: true, oneSvgPerLine: printing, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { vocalfont: 'Inter 11', annotationfont: 'Inter 11', gchordfont: 'Inter 14 bold', measurefont: 'Inter 10 italic' } });
   try { decorate(tunes[0], r.meta); } catch (e) { console.error(e); }
+  fixAccidentals();
   const kn = Core.keyName(st.keyInfo.best);
   $('pinfo').textContent = 'Passage de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + ' · ' + kn.lettre + ' · ' + r.nBars + ' mesures · ' + r.nNotes + ' notes repérées. Accompagnement « ' + (r.style || '') + ' » : basse et accords sur les temps, à adapter au morceau. Si les mesures semblent deux fois trop longues ou trop courtes, touchez ×2 ou ÷2.';
   lastBar = -1;
@@ -1864,47 +1874,95 @@ const shiftL = d => { pst.lsh = Math.max(0, pst.lsh + d); $('lsh').textContent =
 $('lprev').addEventListener('click', () => shiftL(-1));
 $('lnext').addEventListener('click', () => shiftL(1));
 let asr = null;
+const linfo = m => $('linfo').textContent = m;
+// Reconnaissance de la voix du passage : mots avec leurs temps
+async function recognize() {
+  linfo('Chargement du module de reconnaissance…');
+  const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+  T.env.allowLocalModels = false;
+  const prog = p => { if (p.status === 'progress' && p.total) linfo('Téléchargement du module de reconnaissance : ' + Math.round(p.loaded / 1e6) + ' Mo sur ' + Math.round(p.total / 1e6) + ' Mo (' + (p.file || '') + ')'); };
+  if (!asr) asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { dtype: 'q8', device: 'wasm', progress_callback: prog });
+  const a = st.x.subarray(Math.floor(pst.t0 * 22050), Math.floor(pst.t1 * 22050));
+  const r = 22050 / 16000, n = Math.floor(a.length / r), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const p = i * r, j = Math.floor(p), f = p - j; y[i] = a[j] * (1 - f) + (a[j + 1] || 0) * f; }
+  linfo('Écoute des paroles de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + '… (environ le temps du passage)');
+  const opt = { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, task: 'transcribe', language: $('llang').value || 'french' };
+  const out = await asr(y, opt);
+  const words = [];
+  for (const c of (out.chunks || [])) {
+    const w = c.text.trim(); if (!w) continue;
+    if (/^['’]/.test(w) && words.length) { words[words.length - 1].w += w.replace('’', "'"); continue; }
+    words.push({ w, a: c.timestamp[0] + pst.t0, b: (c.timestamp[1] ?? c.timestamp[0] + 0.3) + pst.t0 });
+  }
+  return words;
+}
+const recErr = err => { console.error(err); linfo(framed ? "La reconnaissance ne fonctionne pas dans la page claude.ai : ouvrez l'appli depuis son icône (version GitHub)." : "La reconnaissance n'a pas abouti (" + err.message + '). Vérifiez la connexion à Internet.'); };
+// Calage du texte collé sur les mots entendus (alignement mot à mot, les mots non reconnus prennent un temps intermédiaire)
+const normW = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+function alignText(txt, rec) {
+  const A = txt.map(x => normW(x.w)), B = rec.map(x => normW(x.w)), n = A.length, m = B.length;
+  const sim = (x, y) => !x || !y ? 0 : x === y ? 1 : (x.length > 2 && y.length > 2 && (x.startsWith(y.slice(0, 3)) || y.startsWith(x.slice(0, 3)))) ? 0.6 : 0;
+  const D = Array.from({ length: n + 1 }, () => new Float64Array(m + 1)), P = Array.from({ length: n + 1 }, () => new Int8Array(m + 1));
+  for (let i = 1; i <= n; i++) { D[i][0] = -0.3 * i; P[i][0] = 1; }
+  for (let j = 1; j <= m; j++) { D[0][j] = -0.3 * j; P[0][j] = 2; }
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const d = D[i - 1][j - 1] + (sim(A[i - 1], B[j - 1]) || -0.4), u = D[i - 1][j] - 0.3, l = D[i][j - 1] - 0.3;
+    if (d >= u && d >= l) { D[i][j] = d; P[i][j] = 0; } else if (u >= l) { D[i][j] = u; P[i][j] = 1; } else { D[i][j] = l; P[i][j] = 2; }
+  }
+  const t = new Array(n).fill(null);
+  let i = n, j = m, matched = 0;
+  while (i > 0 && j > 0) {
+    if (P[i][j] === 0) { if (sim(A[i - 1], B[j - 1]) > 0) { t[i - 1] = [rec[j - 1].a, rec[j - 1].b]; matched++; } i--; j--; }
+    else if (P[i][j] === 1) i--; else j--;
+  }
+  // mots sans correspondance : temps répartis entre les voisins calés
+  const idx = t.map((x, k) => x ? k : -1).filter(k => k >= 0);
+  if (!idx.length) return { words: null, matched };
+  for (let k = 0; k < n; k++) if (!t[k]) {
+    const p = idx.filter(q => q < k).pop(), q = idx.find(q => q > k);
+    let a;
+    if (p != null && q != null) a = t[p][1] + (t[q][0] - t[p][1]) * (k - p) / (q - p);
+    else if (p != null) a = t[p][1] + 0.35 * (k - p - 1);
+    else a = t[q][0] - 0.35 * (q - k);
+    t[k] = [a, a + 0.3];
+  }
+  return { words: txt.map((x, k) => ({ w: x.w, a: t[k][0], b: t[k][1] })), matched };
+}
 $('lauto').addEventListener('click', async () => {
   if (!st.x || !st.notes) return;
   $('lauto').disabled = true;
-  const info = m => $('linfo').textContent = m;
   try {
-    info('Chargement du module de reconnaissance…');
-    const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
-    T.env.allowLocalModels = false;
-    const prog = p => { if (p.status === 'progress' && p.total) info('Téléchargement du module de reconnaissance : ' + Math.round(p.loaded / 1e6) + ' Mo sur ' + Math.round(p.total / 1e6) + ' Mo (' + (p.file || '') + ')'); };
-    if (!asr) asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { dtype: 'q8', device: 'wasm', progress_callback: prog });
-    // 22 050 Hz -> 16 000 Hz
-    const a = st.x.subarray(Math.floor(pst.t0 * 22050), Math.floor(pst.t1 * 22050));
-    const r = 22050 / 16000, n = Math.floor(a.length / r), y = new Float32Array(n);
-    for (let i = 0; i < n; i++) { const p = i * r, j = Math.floor(p), f = p - j; y[i] = a[j] * (1 - f) + (a[j + 1] || 0) * f; }
-    info('Écoute des paroles de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + '… (environ le temps du passage)');
-    const opt = { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, task: 'transcribe' };
-    if ($('llang').value) opt.language = $('llang').value;
-    const out = await asr(y, opt);
-    const words = [];
-    for (const c of (out.chunks || [])) {
-      const w = c.text.trim(); if (!w) continue;
-      // « s 'est » -> « s'est » : un mot qui commence par une apostrophe rejoint le précédent
-      if (/^['’]/.test(w) && words.length) { words[words.length - 1].w += w.replace('’', "'"); continue; }
-      words.push({ w, a: c.timestamp[0] + pst.t0, b: (c.timestamp[1] ?? c.timestamp[0] + 0.3) + pst.t0 });
-    }
-    if (!words.length) { info('Aucune parole reconnue sur ce passage. Collez le texte ci-dessous si besoin.'); }
+    const words = await recognize();
+    if (!words.length) linfo('Aucune parole reconnue sur ce passage. Collez le texte ci-dessous si besoin.');
     else {
       pst.lyr = words; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
       $('ltext').value = words.map(w => w.w).join(' ');
       drawScore();
-      info(words.length + ' mots reconnus et placés sous la mélodie. Corrigez le texte ci-dessous puis touchez « Placer ce texte » si besoin.');
+      linfo(words.length + ' mots reconnus et placés sous la mélodie. Si vous avez le vrai texte, collez-le ci-dessous puis touchez « Caler ce texte sur la voix ».');
     }
-  } catch (err) {
-    console.error(err);
-    info(framed ? "La reconnaissance automatique ne fonctionne pas dans la page claude.ai : ouvrez l'appli depuis son icône (version GitHub), ou collez le texte ci-dessous." : "La reconnaissance n'a pas abouti (" + err.message + '). Vérifiez la connexion à Internet, ou collez le texte ci-dessous.');
-  }
+  } catch (err) { recErr(err); }
   $('lauto').disabled = false;
+});
+$('lalign').addEventListener('click', async () => {
+  if (!st.x || !st.notes) return;
+  const txt = textWords($('ltext').value.trim());
+  if (!txt.length) { linfo('Collez d\u2019abord le texte du passage ci-dessous.'); return; }
+  $('lalign').disabled = true;
+  try {
+    const rec = await recognize();
+    const r = alignText(txt, rec);
+    if (!r.words) linfo('La voix n\u2019a pas pu être reconnue sur ce passage : le texte est placé note après note.');
+    else {
+      pst.lyr = r.words; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
+      drawScore();
+      linfo('Texte calé sur la voix : ' + r.matched + ' mots sur ' + txt.length + ' retrouvés dans l\u2019enregistrement, les autres placés entre eux. Les notes jouées sans chant restent sans paroles.');
+    }
+  } catch (err) { recErr(err); }
+  $('lalign').disabled = false;
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD10_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD11_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
