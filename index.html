@@ -1450,7 +1450,11 @@ for (const g of ['voc', 'lis']) $(g).addEventListener('click', e => {
 // ---------- Lecture ----------
 function now() { return st.playing ? st.ctx.currentTime - st.t0 : st.pos; }
 function startPlay(at) {
-  const ctx = getCtx(); if (ctx.resume) ctx.resume();
+  // Safari : le son ne sort que d'un contexte audio ouvert pendant un geste ; mode lecture pour ignorer le bouton silencieux de l'iPhone
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  let ctx = getCtx();
+  if (ctx.state !== 'running' && !mic) { stopPlay(); try { ctx.close(); } catch (e) {} st.ctx = null; ctx = getCtx(); }
+  if (ctx.resume) ctx.resume();
   stopPlay();
   const s = ctx.createBufferSource(); s.buffer = st.buf; s.connect(ctx.destination);
   s.onended = () => { if (st.src === s) { st.playing = false; st.pos = 0; $('pp').textContent = '▶ Lecture'; } };
