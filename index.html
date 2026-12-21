@@ -93,6 +93,9 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 select{font:16px Inter;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 @media print{header,main>section:not(#part),#part .opts,#part .small,#part .pbar,#part h2+p,details{display:none!important}#part{display:block!important}body{background:#fff}#score{padding:0}.pref{display:block!important}}
 .pref{display:none;text-align:right;font-size:8px;color:#666677}
+h3{font:600 18px Sora,Inter,sans-serif;margin:16px 0 8px}
+textarea{width:100%;font:16px/1.4 Inter,sans-serif;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin:6px 0 10px}
+.btn.alt2{background:var(--sup);color:var(--ink)}
 details{border-top:1px solid var(--line);padding:12px 0}
 summary{cursor:pointer;font-weight:600;min-height:32px}
 details ol,details ul{padding-left:1.3em;margin:8px 0}
@@ -103,7 +106,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <body>
 <header>
  <div class="wrap">
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD02_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD03_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -176,9 +179,9 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD02_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD03_21DECE26</div>
   <h2>Partition piano</h2>
-  <p class="small">Mélodie en clé de sol pour la main droite, accords en clé de fa pour la main gauche. Choisissez le passage puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
+  <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le passage puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
    <label class="small">Passage
     <select id="pdur" aria-label="Durée du passage"><option value="30">30 secondes</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="0">Tout le morceau</option></select>
@@ -190,8 +193,12 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
   <div id="popts" class="hide">
    <div class="opts">
     <div class="seg" id="pmode" role="group" aria-label="Contenu de la partition">
-     <button type="button" data-v="simple" class="on">Mélodie et accords</button>
+     <button type="button" data-v="acc" class="on">Mélodie et accompagnement</button>
      <button type="button" data-v="notes">Toutes les notes jouées</button>
+    </div>
+    <div class="seg" id="pstyle" role="group" aria-label="Style d'accompagnement">
+     <button type="button" data-v="ballade">Ballade</button>
+     <button type="button" data-v="pompe">Pompe</button>
     </div>
     <div class="seg" id="pmet" role="group" aria-label="Mesure">
      <button type="button" data-v="4" class="on">4/4</button>
@@ -199,6 +206,21 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
     </div>
     <span class="num" aria-label="Tempo"><button type="button" id="bdn" aria-label="Tempo plus lent">−</button><output id="bpm">– bpm</output><button type="button" id="bup" aria-label="Tempo plus rapide">+</button><button type="button" id="bx2" aria-label="Doubler le tempo">×2</button><button type="button" id="bd2" aria-label="Diviser le tempo par deux">÷2</button></span>
     <button class="btn" id="pprint" type="button" style="background:var(--band);color:#fff">Imprimer ou PDF</button>
+   </div>
+   <div class="lyr">
+    <h3>Paroles sous la mélodie</h3>
+    <div class="opts">
+     <button class="btn main" id="lauto" type="button">Reconnaître les paroles</button>
+     <select id="llang" aria-label="Langue des paroles"><option value="">Langue détectée</option><option value="french">Français</option><option value="english">Anglais</option></select>
+    </div>
+    <p class="small" id="linfo">La reconnaissance écoute la voix du passage et place chaque syllabe sous la note chantée à ce moment. Le premier usage télécharge le module de reconnaissance (environ 80 Mo), ensuite il reste sur l'appareil.</p>
+    <label class="small" for="ltext">Ou collez ou corrigez le texte du passage</label>
+    <textarea id="ltext" rows="4" placeholder="Les paroles du passage, dans l'ordre"></textarea>
+    <div class="opts">
+     <button class="btn" id="lput" type="button" style="background:var(--band);color:#fff">Placer ce texte</button>
+     <span class="num"><button type="button" id="lprev" aria-label="Décaler les paroles d'une note vers la gauche">◀</button><output id="lsh">décalage 0</output><button type="button" id="lnext" aria-label="Décaler les paroles d'une note vers la droite">▶</button></span>
+     <button class="btn alt2" id="lclr" type="button">Effacer</button>
+    </div>
    </div>
   </div>
   <div id="score" class="hide"></div>
@@ -224,7 +246,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
     <li>La tonalité vient de la répartition des notes sur tout le morceau, de l'accord le plus présent et du dernier accord</li>
     <li>Le diapason de l'enregistrement est mesuré pour les morceaux accordés un peu haut ou un peu bas</li>
    </ul>
-   <p class="small">La partition vient d'un modèle d'apprentissage automatique qui repère chaque note jouée (Basic Pitch de Spotify, libre de droits) : le tempo et les temps forts sont calculés à partir des attaques, la mélodie retient la note la plus nette de chaque croche et la main gauche reprend les accords trouvés. Le résultat est un premier jet à corriger au piano, surtout sur une chanson avec batterie et orchestre.</p>
+   <p class="small">La partition vient d'un modèle d'apprentissage automatique qui repère chaque note jouée (Basic Pitch de Spotify, libre de droits) : le tempo et les temps forts sont calculés à partir des attaques, la mélodie retient la note la plus nette de chaque croche. L'accompagnement reprend les accords trouvés : accords de 3 sons à la main droite entre G3 et D5, enchaînés au plus près, basse (fondamentale et quinte) à la main gauche. Style « ballade » en blanches, « pompe » basse sur 1 et 3 et accord sur 2 et 4 (en 3/4 : basse sur 1 et accord sur 2 et 3). Le résultat est un premier jet à corriger au piano, surtout sur une chanson avec batterie et orchestre.</p>
    <p class="small">C'est une aide à l'oreille : sur une voix seule, une batterie forte ou des accords très enrichis, vérifiez au piano. Le mode « Accords jazz 4 sons » propose aussi m7, maj7 et m7♭5.</p>
   </details>
  </section>
@@ -688,8 +710,9 @@ const Partition = (() => {
     const abcK = tn.replace('♯', '#').replace('♭', 'b') + (key.mode === 'min' ? 'm' : '');
     return { sig, spell, abcK, flats };
   }
-  function pitchTok(m, ki, barAcc) {
-    const [l, acc] = ki.spell[((m % 12) + 12) % 12];
+  function pitchTok(m, ki, barAcc, forced) {
+    let [l, acc] = ki.spell[((m % 12) + 12) % 12];
+    if (forced) { l = forced; acc = ((m % 12) - NAT[LET.indexOf(l)] + 18) % 12 - 6; }
     const natMidi = m - acc, oct = Math.floor(natMidi / 12) - 1;
     const id = l + oct, cur = barAcc[id] ?? ki.sig[l];
     let pre = '';
@@ -713,7 +736,7 @@ const Partition = (() => {
       // morceaux d'événements dans cette mesure
       for (const e of evs) {
         if (e.s + e.l <= b0 || e.s >= b1) continue;
-        pieces.push({ s: Math.max(e.s, b0), e: Math.min(e.s + e.l, b1), p: e.p, tieOut: e.s + e.l > b1, head: e.s >= b0, cs: e.cs, deg: e.deg });
+        pieces.push({ s: Math.max(e.s, b0), e: Math.min(e.s + e.l, b1), p: e.p, lt: e.lt, syl: e.syl, tieOut: e.s + e.l > b1, head: e.s >= b0, cs: e.cs, deg: e.deg });
       }
       pieces.sort((a, b) => a.s - b.s);
       for (const pc of pieces) {
@@ -725,7 +748,8 @@ const Partition = (() => {
           let pre = '';
           if (i === 0 && pc.head && pc.cs) pre += '"^' + pc.cs + '"';
           if (i === 0 && pc.head && pc.deg) pre += '"_' + pc.deg + '"';
-          const toks = pc.p.map(m => pitchTok(m, ki, acc));
+          if (i === 0 && pc.head && pc.syl) pre += '"_' + pc.syl + '"';
+          const toks = pc.p.map((m, k) => pitchTok(m, ki, acc, pc.lt && pc.lt[k]));
           const body = toks.length > 1 ? '[' + toks.join('') + ']' : toks[0];
           const tie = (!last || pc.tieOut) ? '-' : '';
           out.push(pre + body + lenTok(l) + tie);
@@ -771,7 +795,7 @@ const Partition = (() => {
       }
       if (best.a < 0.25 && bs < 0.2) continue;
       const end = Math.max(s + 1, Math.round(grid(best.t + best.d)));
-      ev.push({ s, l: end - s, p: [best.m] }); prev = best.m;
+      ev.push({ s, l: end - s, p: [best.m], t: best.t }); prev = best.m;
     }
     for (let i = 0; i < ev.length - 1; i++) ev[i].l = Math.max(1, Math.min(ev[i].l, ev[i + 1].s - ev[i].s));
     // octave : mélodie entre C4 et C6
@@ -806,6 +830,81 @@ const Partition = (() => {
     }
     return ev.filter(e => e.p.length);
   }
+  // ---------- Accompagnement (format des pages ACC_) ----------
+  // MD : accord de 3 sons entre G3 et D5, enchaîné au plus près ; MG : basse F et 5 entre E2 et D♯3
+  function mdVoicing(sg, prev) {
+    const iv = Core.TYPES[sg.type].iv;
+    const pcs = (iv.length === 4 ? [iv[1], iv[2], iv[3]] : iv).map(i => (sg.root + i) % 12);
+    const cands = [];
+    for (let base = 48; base <= 75; base++) {
+      if (!pcs.includes(base % 12)) continue;
+      const v = [base]; let ok = true;
+      for (let k = 1; k < 3; k++) { let n = v[k - 1] + 1; while (!pcs.includes(n % 12) || v.some(x => x % 12 === n % 12)) n++; v.push(n); }
+      if (v[0] < 55 || v[2] > 74) ok = false;
+      if (ok) cands.push(v);
+    }
+    const ref = prev || [60, 64, 67];
+    cands.sort((a, b) => a.reduce((s, x, i) => s + Math.abs(x - ref[i]), 0) - b.reduce((s, x, i) => s + Math.abs(x - ref[i]), 0));
+    return cands[0] || pcs.map(p => 60 + ((p - 0 + 12) % 12)).sort((a, b) => a - b);
+  }
+  function bassNotes(sg) {
+    let r = sg.root; while (r < 40) r += 12; while (r > 51) r -= 12;
+    const f5 = r + 7 <= 51 ? r + 7 : r - 5;
+    return { r, f5: f5 < 40 ? r + 7 : f5 };
+  }
+  function accompaniment(segs, beats, nBars, meter, key, style) {
+    const ch = [];
+    for (let i = 0; i < nBars * meter; i++) {
+      if (i + 1 >= beats.length) { ch.push(null); continue; }
+      const t = beats[i] + 0.35 * (beats[i + 1] - beats[i]);
+      const sg = segs.find(s => t >= s.start && t < s.end);
+      ch.push(sg && sg.root >= 0 ? sg : null);
+    }
+    const same = (a, b) => a && b && a.root === b.root && a.type === b.type;
+    // gabarits : [temps, main, durée en temps, note de basse]
+    const TPL = {
+      'ballade4': [[0, 'L', 2, 'r'], [0, 'M', 2], [2, 'L', 2, '5'], [2, 'M', 2]],
+      'pompe4': [[0, 'L', 1, 'r'], [1, 'M', 1], [2, 'L', 1, '5'], [3, 'M', 1]],
+      'ballade3': [[0, 'L', 3, 'r'], [0, 'M', 3]],
+      'pompe3': [[0, 'L', 1, 'r'], [1, 'M', 1], [2, 'M', 1]]
+    }[style + meter];
+    const L = [], M = []; let prevV = null, prevCh = null;
+    for (let b = 0; b < nBars; b++) {
+      const b0 = b * meter;
+      let tpl = TPL.map(x => x.slice());
+      // changement d'accord sur un temps sans attaque prévue : on y rejoue basse et accord
+      for (let j = 1; j < meter; j++) {
+        if (!ch[b0 + j] || same(ch[b0 + j], ch[b0 + j - 1])) continue;
+        if (tpl.some(x => x[0] === j && x[1] === 'L')) continue;
+        tpl = tpl.map(x => (x[0] < j && x[0] + x[2] > j) ? [x[0], x[1], j - x[0], x[3]] : x);
+        const nxt = Math.min(meter, ...tpl.filter(x => x[0] > j).map(x => x[0]));
+        tpl = tpl.filter(x => !(x[0] === j));
+        tpl.push([j, 'L', nxt - j, 'r'], [j, 'M', nxt - j]);
+      }
+      tpl.sort((a, c) => a[0] - c[0]);
+      for (const [j, hand, len, bn] of tpl) {
+        const sg = ch[b0 + j]; if (!sg) continue;
+        const s = (b0 + j) * 2, l = len * 2;
+        const isNew = !same(sg, prevCh) && (j === 0 || !same(sg, ch[b0 + j - 1]) || hand === 'L');
+        if (hand === 'L') {
+          const bnts = bassNotes(sg);
+          const useRoot = bn === 'r' || !same(sg, ch[b0]);
+          L.push({ s, l, p: [useRoot ? bnts.r : bnts.f5] });
+        } else {
+          prevV = mdVoicing(sg, prevV);
+          // orthographe des notes d'après la lettre de la fondamentale (tierce, quinte, septième)
+          const rl = LET.indexOf(Core.chordName(sg, key)[0]), iv = Core.TYPES[sg.type].iv;
+          const lt = prevV.map(n => { const k = iv.findIndex(i => (sg.root + i) % 12 === n % 12); return LET[(rl + [0, 2, 4, 6][k]) % 7]; });
+          M.push({ s, l, p: prevV.slice(), lt });
+        }
+        if (!same(sg, prevCh)) {
+          const tgt = (hand === 'L' ? L : M)[(hand === 'L' ? L : M).length - 1];
+          tgt.cs = Core.chordName(sg, key); tgt.deg = Core.degree(sg, key); prevCh = sg;
+        }
+      }
+    }
+    return { L, M };
+  }
   function playedNotes(notes, grid, slotMax, lo, hi) {
     const by = new Map();
     for (const n of notes) {
@@ -818,6 +917,59 @@ const Partition = (() => {
     const ev = [...by.values()].sort((a, b) => a.s - b.s).map(o => ({ s: o.s, l: o.e - o.s, p: [...o.p].sort((a, b) => a - b).slice(-4) }));
     for (let i = 0; i < ev.length - 1; i++) ev[i].l = Math.max(1, Math.min(ev[i].l, ev[i + 1].s - ev[i].s));
     return ev;
+  }
+
+  function estimateTempoFromBeats(bb) { const n = Math.min(bb.length - 1, 16); return n > 0 ? 60 * n / (bb[n] - bb[0]) : 90; }
+  // ---------- Paroles ----------
+  const VOY = 'aeiouyàâäéèêëîïôöùûüœæAEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜŒÆ';
+  const INSEP = ['bl','cl','fl','gl','pl','br','cr','dr','fr','gr','pr','tr','vr','ch','ph','gn','th','qu','gu'];
+  function syllabesMot(w) {
+    const isV = c => VOY.includes(c);
+    const g = []; // groupes [début, fin] de voyelles
+    for (let i = 0; i < w.length;) { if (isV(w[i])) { let j = i; while (j < w.length && isV(w[j])) j++; g.push([i, j]); i = j; } else i++; }
+    if (g.length <= 1) return [w];
+    // e muet final : « e », « es », « ent » après une consonne
+    const low = w.toLowerCase(), last = g[g.length - 1];
+    if (g.length > 1 && /[^aeiouyé]e(s|nt)?$/.test(low) && last[0] === last[1] - 1 && low[last[0]] === 'e' && w.length - last[1] <= 2) g.pop();
+    if (g.length <= 1) return [w];
+    const cuts = [];
+    for (let k = 0; k < g.length - 1; k++) {
+      const a = g[k][1], b = g[k + 1][0], n = b - a, cons = low.slice(a, b);
+      let cut;
+      if (n <= 1) cut = a;
+      else if (n === 2) cut = INSEP.includes(cons) ? a : a + 1;
+      else cut = INSEP.includes(cons.slice(-2)) ? b - 2 : b - 1;
+      if (cons.includes("'")) cut = a + cons.indexOf("'") + 1;
+      cuts.push(cut);
+    }
+    const out = []; let st = 0;
+    for (const c of cuts) { if (c > st) { out.push(w.slice(st, c)); st = c; } }
+    out.push(w.slice(st));
+    return out.filter(x => x);
+  }
+  // texte -> [{s: syllabe, fin: fin de mot}] ; words facultatif : [{w, a, b}] avec temps
+  function syllabes(words) {
+    const out = [];
+    for (const wd of words) {
+      const w = wd.w.replace(/["«»“”]/g, '').trim(); if (!w || !/[\p{L}\d]/u.test(w)) continue;
+      const parts = syllabesMot(w);
+      parts.forEach((p, i) => out.push({ s: p, fin: i === parts.length - 1, a: wd.a, b: wd.b }));
+    }
+    return out;
+  }
+  function placeLyrics(ev, words, shift = 0) {
+    const sy = syllabes(words);
+    ev.forEach(e => delete e.syl);
+    const timed = sy.length && sy[0].a != null;
+    let k = 0, j = Math.max(0, shift);
+    for (const x of sy) {
+      if (timed) { // la note la plus proche du début du mot, sans revenir en arrière
+        while (j < ev.length && ev[j].t < x.a - 0.25) j++;
+      }
+      if (j >= ev.length) break;
+      ev[j].syl = x.s + (x.fin ? '' : '-'); j++; k++;
+    }
+    return k;
   }
 
   // ---------- Assemblage ----------
@@ -853,25 +1005,35 @@ const Partition = (() => {
     const ki = keyInfo(key);
     let md, mg;
     const cv = chordVoice(segs, bb, 0, nBars * meter, key, meter === 4 ? 2 : 3);
-    if (opt.mode === 'notes') { md = playedNotes(notes, grid, slotMax, 60, 109); mg = playedNotes(notes, grid, slotMax, 21, 60);
+    let AC = null;
+    if (opt.mode === 'acc') {
+      md = melody(notes, grid, slotMax);
+      const style = opt.style || (estimateTempoFromBeats(bb) >= 100 ? 'pompe' : 'ballade');
+      AC = accompaniment(segs, bb, nBars, meter, key, style); AC.style = style;
+    } else if (opt.mode === 'notes') { md = playedNotes(notes, grid, slotMax, 60, 109); mg = playedNotes(notes, grid, slotMax, 21, 60);
       // symboles d'accords sur la MG
       for (const c of cv) { const e = mg.find(x => x.s >= c.s && x.s < c.s + c.l); if (e) { e.cs = c.cs; e.deg = c.deg; } }
     } else { md = melody(notes, grid, slotMax); mg = cv; }
-    const R = voiceBars(md, nBars, perBar, ki), L = voiceBars(mg, nBars, perBar, ki);
+    if (opt.lyrics && opt.lyrics.length && md && md.length && md[0].t != null) placeLyrics(md, opt.lyrics, opt.lyrShift || 0);
+    const R = voiceBars(md, nBars, perBar, ki);
+    const L = voiceBars(AC ? AC.L : mg, nBars, perBar, ki), MDc = AC ? voiceBars(AC.M, nBars, perBar, ki) : null;
     const realBpm = 60 / ((bb[Math.min(bb.length - 1, nBeats)] - bb[0]) / Math.min(bb.length - 1, nBeats));
     const lines = [];
-    lines.push('X:1', `M:${meter}/4`, 'L:1/8', `Q:1/4=${Math.round(realBpm)}`, '%%staves {RH LH}', '%%barnumbers 1',
+    if (AC) lines.push('X:1', `M:${meter}/4`, 'L:1/8', `Q:1/4=${Math.round(realBpm)}`, '%%staves RH {MD LH}', '%%barnumbers 1',
+      'V:RH clef=treble name="Mélodie" snm="Mél."', 'V:MD clef=treble name="MD"', 'V:LH clef=bass name="MG"', `K:${ki.abcK}`);
+    else lines.push('X:1', `M:${meter}/4`, 'L:1/8', `Q:1/4=${Math.round(realBpm)}`, '%%staves {RH LH}', '%%barnumbers 1',
       'V:RH clef=treble', 'V:LH clef=bass', `K:${ki.abcK}`);
     const per = opt.perLine || 4;
     for (let i = 0; i < nBars; i += per) {
       lines.push('[V:RH] ' + R.slice(i, i + per).join(' | ') + ' |');
+      if (MDc) lines.push('[V:MD] ' + MDc.slice(i, i + per).join(' | ') + ' |');
       lines.push('[V:LH] ' + L.slice(i, i + per).join(' | ') + ' |');
     }
     // temps de début de chaque mesure (pour suivre la lecture)
     const barTimes = []; for (let b = 0; b <= nBars; b++) barTimes.push(bb[Math.min(bb.length - 1, b * meter)]);
-    return { abc: lines.join('\n'), bpm: realBpm, nBars, barTimes, nNotes: notes.length };
+    return { abc: lines.join('\n'), bpm: realBpm, nBars, barTimes, nNotes: notes.length, style: AC ? AC.style : null };
   }
-  return { build, estimateTempo, onsetEnvelope, keyInfo };
+  return { build, estimateTempo, onsetEnvelope, keyInfo, syllabesMot };
 })();
 
 
@@ -1499,7 +1661,7 @@ async function getModel() {
   }
   return bpModel;
 }
-const pst = { mode: 'simple', meter: 4, bpm: 0, t0: 0, t1: 0 };
+const pst = { mode: 'acc', style: '', meter: 4, bpm: 0, t0: 0, t1: 0, lyr: null, lsh: 0 };
 function pprog(p) { $('pbar').classList.toggle('hide', p == null); if (p != null) $('pbar').firstElementChild.style.width = (p * 100).toFixed(0) + '%'; }
 $('pgo').addEventListener('click', async () => {
   if (!st.x) return;
@@ -1516,7 +1678,7 @@ $('pgo').addEventListener('click', async () => {
     await bp.evaluateModel(x, (f, o, c) => { F.push(...f); O.push(...o); C.push(...c); }, p => pprog(0.05 + 0.9 * p));
     const ev = BP.noteFramesToTime(BP.outputToNotesPoly(F, O, 0.5, 0.3, 11, true, null, null, true, 11));
     st.notes = ev.map(n => ({ t: n.startTimeSeconds + t0, d: n.durationSeconds, m: n.pitchMidi, a: n.amplitude })).sort((a, b) => a.t - b.t);
-    pst.t0 = t0; pst.t1 = t1; pst.bpm = 0;
+    pst.t0 = t0; pst.t1 = t1; pst.bpm = 0; pst.style = ''; pst.lyr = null; pst.lsh = 0; $('ltext').value = ''; $('lsh').textContent = 'décalage 0';
     drawScore();
   } catch (err) {
     console.error(err);
@@ -1526,19 +1688,21 @@ $('pgo').addEventListener('click', async () => {
 });
 function drawScore() {
   if (!st.notes) return;
-  const r = Partition.build(st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, perLine: innerWidth < 560 ? 2 : 4 });
+  const r = Partition.build(st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, style: pst.style, lyrics: pst.lyr, lyrShift: pst.lsh, perLine: innerWidth < 560 ? 2 : 4 });
   st.score = r; pst.bpm = r.bpm;
+  $('pstyle').classList.toggle('hide', pst.mode !== 'acc');
+  [...$('pstyle').children].forEach(c => c.classList.toggle('on', c.dataset.v === r.style));
   $('bpm').textContent = Math.round(r.bpm) + ' bpm';
   $('score').classList.remove('hide'); $('popts').classList.remove('hide');
   ABCJS.renderAbc('score', r.abc, { responsive: 'resize', add_classes: true, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { annotationfont: 'Inter 11', gchordfont: 'Inter 13 bold', measurefont: 'Inter 10 italic' } });
   const kn = Core.keyName(st.keyInfo.best);
-  $('pinfo').textContent = 'Passage de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + ' · ' + kn.lettre + ' · ' + r.nBars + ' mesures · ' + r.nNotes + ' notes repérées. Si les mesures semblent deux fois trop longues ou trop courtes, touchez ×2 ou ÷2.';
+  $('pinfo').textContent = 'Passage de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + ' · ' + kn.lettre + ' · ' + r.nBars + ' mesures · ' + r.nNotes + ' notes repérées. Accompagnement « ' + (r.style || '') + ' » : basse et accords sur les temps, à adapter au morceau. Si les mesures semblent deux fois trop longues ou trop courtes, touchez ×2 ou ÷2.';
   lastBar = -1;
 }
-for (const g of ['pmode', 'pmet']) $(g).addEventListener('click', e => {
+for (const g of ['pmode', 'pmet', 'pstyle']) $(g).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   [...$(g).children].forEach(c => c.classList.toggle('on', c === b));
-  if (g === 'pmode') pst.mode = b.dataset.v; else pst.meter = +b.dataset.v;
+  if (g === 'pmode') pst.mode = b.dataset.v; else if (g === 'pstyle') pst.style = b.dataset.v; else pst.meter = +b.dataset.v;
   drawScore();
 });
 const setBpm = v => { pst.bpm = Math.max(30, Math.min(260, v)); drawScore(); };
@@ -1549,6 +1713,47 @@ $('bd2').addEventListener('click', () => setBpm(pst.bpm / 2));
 const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 if (framed) $('pprint').classList.add('hide');
 $('pprint').addEventListener('click', () => window.print());
+// ---------- Paroles ----------
+const textWords = t => t.split(/\s+/).filter(Boolean).map(w => ({ w }));
+$('lput').addEventListener('click', () => { const t = $('ltext').value.trim(); pst.lyr = t ? textWords(t) : null; pst.lsh = 0; $('lsh').textContent = 'décalage 0'; drawScore(); });
+$('lclr').addEventListener('click', () => { pst.lyr = null; $('ltext').value = ''; drawScore(); });
+const shiftL = d => { pst.lsh = Math.max(0, pst.lsh + d); $('lsh').textContent = 'décalage ' + pst.lsh; if (pst.lyr && pst.lyr[0] && pst.lyr[0].a != null) pst.lyr = pst.lyr.map(w => ({ w: w.w })); drawScore(); };
+$('lprev').addEventListener('click', () => shiftL(-1));
+$('lnext').addEventListener('click', () => shiftL(1));
+let asr = null;
+$('lauto').addEventListener('click', async () => {
+  if (!st.x || !st.notes) return;
+  $('lauto').disabled = true;
+  const info = m => $('linfo').textContent = m;
+  try {
+    info('Chargement du module de reconnaissance…');
+    const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+    T.env.allowLocalModels = false;
+    const prog = p => { if (p.status === 'progress' && p.total) info('Téléchargement du module de reconnaissance : ' + Math.round(p.loaded / 1e6) + ' Mo sur ' + Math.round(p.total / 1e6) + ' Mo (' + (p.file || '') + ')'); };
+    if (!asr) asr = await T.pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', { dtype: 'q8', device: 'wasm', progress_callback: prog });
+    // 22 050 Hz -> 16 000 Hz
+    const a = st.x.subarray(Math.floor(pst.t0 * 22050), Math.floor(pst.t1 * 22050));
+    const r = 22050 / 16000, n = Math.floor(a.length / r), y = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const p = i * r, j = Math.floor(p), f = p - j; y[i] = a[j] * (1 - f) + (a[j + 1] || 0) * f; }
+    info('Écoute des paroles de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + '… (environ le temps du passage)');
+    const opt = { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, task: 'transcribe' };
+    if ($('llang').value) opt.language = $('llang').value;
+    const out = await asr(y, opt);
+    const words = (out.chunks || []).map(c => ({ w: c.text.trim(), a: c.timestamp[0] + pst.t0, b: (c.timestamp[1] ?? c.timestamp[0] + 0.3) + pst.t0 })).filter(w => w.w);
+    if (!words.length) { info('Aucune parole reconnue sur ce passage. Collez le texte ci-dessous si besoin.'); }
+    else {
+      pst.lyr = words; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
+      $('ltext').value = words.map(w => w.w).join(' ');
+      drawScore();
+      info(words.length + ' mots reconnus et placés sous la mélodie. Corrigez le texte ci-dessous puis touchez « Placer ce texte » si besoin.');
+    }
+  } catch (err) {
+    console.error(err);
+    info(framed ? "La reconnaissance automatique ne fonctionne pas dans la page claude.ai : ouvrez l'appli depuis son icône (version GitHub), ou collez le texte ci-dessous." : "La reconnaissance n'a pas abouti (" + err.message + '). Vérifiez la connexion à Internet, ou collez le texte ci-dessous.');
+  }
+  $('lauto').disabled = false;
+});
+
 let lastBar = -1;
 function followScore(t) {
   const r = st.score; if (!r) return;
