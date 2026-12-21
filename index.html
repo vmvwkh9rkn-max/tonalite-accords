@@ -106,7 +106,8 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <body>
 <header>
  <div class="wrap">
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD03_21DECE26</div>
+  <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD04_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -179,7 +180,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD03_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD04_21DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le passage puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -211,7 +212,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
     <h3>Paroles sous la mélodie</h3>
     <div class="opts">
      <button class="btn main" id="lauto" type="button">Reconnaître les paroles</button>
-     <select id="llang" aria-label="Langue des paroles"><option value="">Langue détectée</option><option value="french">Français</option><option value="english">Anglais</option></select>
+     <select id="llang" aria-label="Langue des paroles"><option value="french">Français</option><option value="english">Anglais</option><option value="spanish">Espagnol</option><option value="italian">Italien</option></select>
     </div>
     <p class="small" id="linfo">La reconnaissance écoute la voix du passage et place chaque syllabe sous la note chantée à ce moment. Le premier usage télécharge le module de reconnaissance (environ 80 Mo), ensuite il reste sur l'appareil.</p>
     <label class="small" for="ltext">Ou collez ou corrigez le texte du passage</label>
@@ -725,12 +726,12 @@ const Partition = (() => {
   const lenTok = l => l === 1 ? '' : String(l);
 
   // events : [{s (croche), l (croches), p: [midi] ou [] pour silence, cs, deg}] ; renvoie un tableau de mesures en abc
-  function voiceBars(events, nBars, perBar, ki) {
-    const bars = [];
+  function voiceBars(events, nBars, perBar, ki, withLyr) {
+    const bars = [], lyr = [];
     const evs = events.slice().sort((a, b) => a.s - b.s);
     let ei = 0;
     for (let b = 0; b < nBars; b++) {
-      const b0 = b * perBar, b1 = b0 + perBar, acc = {};
+      const b0 = b * perBar, b1 = b0 + perBar, acc = {}, wl = withLyr ? [] : null;
       let pos = b0, out = [];
       const pieces = [];
       // morceaux d'événements dans cette mesure
@@ -748,7 +749,7 @@ const Partition = (() => {
           let pre = '';
           if (i === 0 && pc.head && pc.cs) pre += '"^' + pc.cs + '"';
           if (i === 0 && pc.head && pc.deg) pre += '"_' + pc.deg + '"';
-          if (i === 0 && pc.head && pc.syl) pre += '"_' + pc.syl + '"';
+          if (wl) wl.push(i === 0 && pc.head && pc.syl ? pc.syl : '*');
           const toks = pc.p.map((m, k) => pitchTok(m, ki, acc, pc.lt && pc.lt[k]));
           const body = toks.length > 1 ? '[' + toks.join('') + ']' : toks[0];
           const tie = (!last || pc.tieOut) ? '-' : '';
@@ -757,8 +758,9 @@ const Partition = (() => {
         pos = pc.e;
       }
       if (pos < b1) splitLen(b1 - pos).forEach(l => out.push('z' + lenTok(l)));
-      bars.push(out.join(' '));
+      bars.push(out.join(' ')); if (wl) lyr.push(wl);
     }
+    if (withLyr) bars.lyr = lyr;
     return bars;
   }
 
@@ -951,7 +953,7 @@ const Partition = (() => {
   function syllabes(words) {
     const out = [];
     for (const wd of words) {
-      const w = wd.w.replace(/["«»“”]/g, '').trim(); if (!w || !/[\p{L}\d]/u.test(w)) continue;
+      const w = wd.w.replace(/["«»“”_*~|\\%]/g, '').replace(/-/g, ' ').trim(); if (!w || !/[\p{L}\d]/u.test(w)) continue;
       const parts = syllabesMot(w);
       parts.forEach((p, i) => out.push({ s: p, fin: i === parts.length - 1, a: wd.a, b: wd.b }));
     }
@@ -1015,7 +1017,8 @@ const Partition = (() => {
       for (const c of cv) { const e = mg.find(x => x.s >= c.s && x.s < c.s + c.l); if (e) { e.cs = c.cs; e.deg = c.deg; } }
     } else { md = melody(notes, grid, slotMax); mg = cv; }
     if (opt.lyrics && opt.lyrics.length && md && md.length && md[0].t != null) placeLyrics(md, opt.lyrics, opt.lyrShift || 0);
-    const R = voiceBars(md, nBars, perBar, ki);
+    const hasLyr = md.some(e => e.syl);
+    const R = voiceBars(md, nBars, perBar, ki, hasLyr);
     const L = voiceBars(AC ? AC.L : mg, nBars, perBar, ki), MDc = AC ? voiceBars(AC.M, nBars, perBar, ki) : null;
     const realBpm = 60 / ((bb[Math.min(bb.length - 1, nBeats)] - bb[0]) / Math.min(bb.length - 1, nBeats));
     const lines = [];
@@ -1026,6 +1029,11 @@ const Partition = (() => {
     const per = opt.perLine || 4;
     for (let i = 0; i < nBars; i += per) {
       lines.push('[V:RH] ' + R.slice(i, i + per).join(' | ') + ' |');
+      if (hasLyr) {
+        const toks = R.lyr.slice(i, i + per).flat();
+        let w = ''; toks.forEach(t => { w += (w && !w.endsWith('-') ? ' ' : '') + t; });
+        if (toks.some(t => t !== '*')) lines.push('w: ' + w);
+      }
       if (MDc) lines.push('[V:MD] ' + MDc.slice(i, i + per).join(' | ') + ' |');
       lines.push('[V:LH] ' + L.slice(i, i + per).join(' | ') + ' |');
     }
@@ -1686,15 +1694,16 @@ $('pgo').addEventListener('click', async () => {
   }
   pprog(null); $('pgo').disabled = false;
 });
+function perLine() { return innerWidth < 560 || (pst.lyr && pst.lyr.length) ? 2 : 4; }
 function drawScore() {
   if (!st.notes) return;
-  const r = Partition.build(st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, style: pst.style, lyrics: pst.lyr, lyrShift: pst.lsh, perLine: innerWidth < 560 ? 2 : 4 });
+  const r = Partition.build(st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, style: pst.style, lyrics: pst.lyr, lyrShift: pst.lsh, perLine: perLine() });
   st.score = r; pst.bpm = r.bpm;
   $('pstyle').classList.toggle('hide', pst.mode !== 'acc');
   [...$('pstyle').children].forEach(c => c.classList.toggle('on', c.dataset.v === r.style));
   $('bpm').textContent = Math.round(r.bpm) + ' bpm';
   $('score').classList.remove('hide'); $('popts').classList.remove('hide');
-  ABCJS.renderAbc('score', r.abc, { responsive: 'resize', add_classes: true, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { annotationfont: 'Inter 11', gchordfont: 'Inter 13 bold', measurefont: 'Inter 10 italic' } });
+  ABCJS.renderAbc('score', r.abc, { responsive: 'resize', add_classes: true, paddingtop: 10, paddingbottom: 10, paddingleft: 6, paddingright: 6, format: { vocalfont: 'Inter 12', annotationfont: 'Inter 11', gchordfont: 'Inter 13 bold', measurefont: 'Inter 10 italic' } });
   const kn = Core.keyName(st.keyInfo.best);
   $('pinfo').textContent = 'Passage de ' + fmt(pst.t0) + ' à ' + fmt(pst.t1) + ' · ' + kn.lettre + ' · ' + r.nBars + ' mesures · ' + r.nNotes + ' notes repérées. Accompagnement « ' + (r.style || '') + ' » : basse et accords sur les temps, à adapter au morceau. Si les mesures semblent deux fois trop longues ou trop courtes, touchez ×2 ou ÷2.';
   lastBar = -1;
@@ -1714,7 +1723,7 @@ const framed = (() => { try { return window.self !== window.top; } catch (e) { r
 if (framed) $('pprint').classList.add('hide');
 $('pprint').addEventListener('click', () => window.print());
 // ---------- Paroles ----------
-const textWords = t => t.split(/\s+/).filter(Boolean).map(w => ({ w }));
+const textWords = t => t.split(/[\s-]+/).filter(Boolean).map(w => ({ w }));
 $('lput').addEventListener('click', () => { const t = $('ltext').value.trim(); pst.lyr = t ? textWords(t) : null; pst.lsh = 0; $('lsh').textContent = 'décalage 0'; drawScore(); });
 $('lclr').addEventListener('click', () => { pst.lyr = null; $('ltext').value = ''; drawScore(); });
 const shiftL = d => { pst.lsh = Math.max(0, pst.lsh + d); $('lsh').textContent = 'décalage ' + pst.lsh; if (pst.lyr && pst.lyr[0] && pst.lyr[0].a != null) pst.lyr = pst.lyr.map(w => ({ w: w.w })); drawScore(); };
@@ -1739,7 +1748,13 @@ $('lauto').addEventListener('click', async () => {
     const opt = { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, task: 'transcribe' };
     if ($('llang').value) opt.language = $('llang').value;
     const out = await asr(y, opt);
-    const words = (out.chunks || []).map(c => ({ w: c.text.trim(), a: c.timestamp[0] + pst.t0, b: (c.timestamp[1] ?? c.timestamp[0] + 0.3) + pst.t0 })).filter(w => w.w);
+    const words = [];
+    for (const c of (out.chunks || [])) {
+      const w = c.text.trim(); if (!w) continue;
+      // « s 'est » -> « s'est » : un mot qui commence par une apostrophe rejoint le précédent
+      if (/^['’]/.test(w) && words.length) { words[words.length - 1].w += w.replace('’', "'"); continue; }
+      words.push({ w, a: c.timestamp[0] + pst.t0, b: (c.timestamp[1] ?? c.timestamp[0] + 0.3) + pst.t0 });
+    }
     if (!words.length) { info('Aucune parole reconnue sur ce passage. Collez le texte ci-dessous si besoin.'); }
     else {
       pst.lyr = words; pst.lsh = 0; $('lsh').textContent = 'décalage 0';
@@ -1754,6 +1769,20 @@ $('lauto').addEventListener('click', async () => {
   $('lauto').disabled = false;
 });
 
+// ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD04_21DECE26';
+async function checkUpdate() {
+  if (framed || !/^https?:/.test(location.protocol)) return;
+  try {
+    const t = await (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
+    const m = t.match(/PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD\d+_\w+/);
+    if (m && m[0] !== MYREF) $('upd').classList.remove('hide');
+  } catch (e) {}
+}
+$('updb').addEventListener('click', () => { location.replace(location.pathname + '?v=' + Date.now()); });
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+
 let lastBar = -1;
 function followScore(t) {
   const r = st.score; if (!r) return;
@@ -1761,7 +1790,7 @@ function followScore(t) {
   if (b === lastBar) return; lastBar = b;
   document.querySelectorAll('#score .cur').forEach(e => e.classList.remove('cur'));
   if (b < 0) return;
-  const per = innerWidth < 560 ? 2 : 4, l = Math.floor(b / per), m = b % per;
+  const per = perLine(), l = Math.floor(b / per), m = b % per;
   document.querySelectorAll(`#score .abcjs-l${l}.abcjs-m${m}`).forEach(e => e.classList.add('cur'));
 }
 
