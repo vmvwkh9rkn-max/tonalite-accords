@@ -93,6 +93,9 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 select{font:16px Inter;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 @media print{header,main>section:not(#part),#part .opts,#part .small,#part .pbar,#part h2+p,details{display:none!important}#part{display:block!important}body{background:#fff}#score{padding:0}.pref{display:block!important}}
 .pref{display:none;text-align:right;font-size:8px;color:#666677}
+.tsel{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.tsel input{width:5.2em;font:600 17px Inter,sans-serif;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.tsel .here{border:0;background:var(--acc);color:#fff;border-radius:9px;min-height:44px;padding:0 12px;font:600 15px Inter;cursor:pointer}
 h3{font:600 18px Sora,Inter,sans-serif;margin:16px 0 8px}
 textarea{width:100%;font:16px/1.4 Inter,sans-serif;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px;margin:6px 0 10px}
 .btn.alt2{background:var(--sup);color:var(--ink)}
@@ -107,7 +110,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD05_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD06_21DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -180,14 +183,14 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD05_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD06_21DECE26</div>
   <h2>Partition piano</h2>
-  <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le passage puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
+  <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
-   <label class="small">Passage
-    <select id="pdur" aria-label="Durée du passage"><option value="30">30 secondes</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option><option value="0">Tout le morceau</option></select>
-   </label>
-   <span class="small" id="pfrom">à partir de 0:00</span>
+   <span class="tsel"><label for="pa">Début</label><input id="pa" inputmode="decimal" value="0:00" aria-label="Début du passage"><button type="button" class="here" data-f="pa">Ici</button></span>
+   <span class="tsel"><label for="pb">Fin</label><input id="pb" inputmode="decimal" value="1:00" aria-label="Fin du passage"><button type="button" class="here" data-f="pb">Ici</button></span>
+   <button type="button" class="btn alt2" id="pall">Tout le morceau</button>
+   <span class="small" id="plen"></span>
    <button class="btn main" id="pgo" type="button">Créer la partition</button>
   </div>
   <div class="pbar hide" id="pbar"><b></b></div>
@@ -1534,7 +1537,7 @@ async function toMono22k(buf) {
   }
 }
 async function analyzeBuffer(buf, name) {
-  st.buf = buf; st.pos = 0; st.notes = null; st.score = null;
+  st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false;
   ['score', 'popts'].forEach(i => $(i).classList.add('hide')); $('pinfo').textContent = '';
   status('Préparation du son…', 0.05);
   let { x, sr } = await toMono22k(buf);
@@ -1605,6 +1608,7 @@ function render() {
   $('grid').innerHTML = parts.join('');
   const d = st.buf ? st.buf.duration : 0;
   $('seek').max = d.toFixed(1);
+  if (!st.passSet) { $('pa').value = '0:00'; $('pb').value = fmt(Math.min(60, d)); st.passSet = true; } showLen();
   updTime();
   showNow(st.segs.find(s => s.root >= 0), null);
 }
@@ -1640,7 +1644,25 @@ function stopPlay() {
 $('pp').addEventListener('click', () => { if (!st.buf) return; if (st.playing) stopPlay(); else startPlay(st.pos); });
 $('seek').addEventListener('input', e => { const t = +e.target.value; if (st.playing) startPlay(t); else { st.pos = t; updTime(); follow(t); } });
 $('grid').addEventListener('click', e => { const b = e.target.closest('button.chip'); if (!b || !st.buf) return; startPlay(+b.dataset.t); });
-function updTime() { $('pfrom').textContent = 'à partir de ' + fmt(Math.min(now(), st.buf ? st.buf.duration : 0)); updTime2(); }
+function updTime() { updTime2(); }
+// ---------- Choix du passage ----------
+const parseT = v => { v = String(v).trim().replace(',', '.'); const m = v.match(/^(\d+)[:.h ](\d{1,2}(?:\.\d+)?)$/); return m ? +m[1] * 60 + +m[2] : (isFinite(+v) ? +v : NaN); };
+function passage() {
+  const d = st.buf ? st.buf.duration : 0;
+  let a = parseT($('pa').value), b = parseT($('pb').value);
+  if (!isFinite(a)) a = 0; if (!isFinite(b)) b = Math.min(d, a + 60);
+  a = Math.max(0, Math.min(a, d - 1)); b = Math.max(a + 1, Math.min(b, d));
+  return [a, b];
+}
+function showLen() { const [a, b] = passage(); $('plen').textContent = 'Passage de ' + fmt(b - a) + ' (de ' + fmt(a) + ' à ' + fmt(b) + ')'; }
+for (const id of ['pa', 'pb']) $(id).addEventListener('change', () => { const [a, b] = passage(); $('pa').value = fmt(a); $('pb').value = fmt(b); showLen(); });
+document.querySelectorAll('.here').forEach(btn => btn.addEventListener('click', () => {
+  if (!st.buf) return; const t = Math.min(now(), st.buf.duration);
+  $(btn.dataset.f).value = fmt(t);
+  if (btn.dataset.f === 'pa' && parseT($('pb').value) <= t) $('pb').value = fmt(Math.min(st.buf.duration, t + 60));
+  showLen();
+}));
+$('pall').addEventListener('click', () => { if (!st.buf) return; $('pa').value = '0:00'; $('pb').value = fmt(st.buf.duration); showLen(); });
 function updTime2() { const d = st.buf ? st.buf.duration : 0, t = Math.min(now(), d); $('time').textContent = fmt(t) + ' / ' + fmt(d); if (document.activeElement !== $('seek')) $('seek').value = t.toFixed(1); }
 let lastIdx = -1;
 function follow(t) {
@@ -1673,8 +1695,7 @@ const pst = { mode: 'acc', style: '', meter: 4, bpm: 0, t0: 0, t1: 0, lyr: null,
 function pprog(p) { $('pbar').classList.toggle('hide', p == null); if (p != null) $('pbar').firstElementChild.style.width = (p * 100).toFixed(0) + '%'; }
 $('pgo').addEventListener('click', async () => {
   if (!st.x) return;
-  const d = +$('pdur').value, from = Math.min(now(), st.buf.duration - 2);
-  const t0 = d ? Math.max(0, from) : 0, t1 = d ? Math.min(st.buf.duration, t0 + d) : st.buf.duration;
+  const [t0, t1] = passage();
   $('pgo').disabled = true;
   try {
     $('pinfo').textContent = 'Chargement du moteur de transcription…'; pprog(0.02);
@@ -1773,7 +1794,7 @@ $('lauto').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD05_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD06_21DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
