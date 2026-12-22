@@ -72,6 +72,20 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .row .t span{position:absolute;left:8px;top:3px;font-size:13px;color:var(--ink)}
 .row .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
 .grid{display:flex;flex-wrap:wrap;gap:6px}
+.meterbox{margin-top:8px;font-weight:700;font-size:17px}
+.meterbox small{font-weight:400;color:var(--soft);font-size:13px}
+.bgrid{display:grid;grid-template-columns:auto repeat(4,1fr);gap:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.bgrid .tm{font-size:11px;color:var(--soft);padding:4px 6px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}
+.bgrid .ks{grid-column:1/-1;font-weight:600;color:var(--acc);padding:6px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
+.bar{border:0;border-left:1.5px solid var(--ink);border-bottom:1px solid var(--line);background:#fff;color:var(--ink);min-height:58px;padding:4px 6px;font:inherit;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;position:relative}
+.bar .c{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.bar .c b{font-family:Sora,sans-serif;font-size:19px}
+.bar .c em{font-style:normal;font-size:11px;color:var(--acc);font-weight:600}
+.bar.dbl{gap:3px;padding:4px 2px}.bar.dbl .c b{font-size:14px}.bar.dbl .c em{font-size:9px}
+.bar .two{width:1px;align-self:stretch;background:var(--line);transform:skewX(-20deg)}
+.bar .rep{font-size:20px;color:var(--soft)}
+.bar small{position:absolute;left:4px;top:2px;font-size:9px;color:var(--soft)}
+.bar.cur{background:var(--acc);color:#fff}.bar.cur .c em,.bar.cur small,.bar.cur .rep{color:#fff}
 .chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 10px;min-height:52px;min-width:64px;cursor:pointer;text-align:left;font:inherit;line-height:1.15}
 .chip b{display:block;font-family:Sora,sans-serif;font-size:17px}
 .chip em{font-style:normal;font-size:12px;color:var(--acc);font-weight:600}
@@ -112,7 +126,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD14_21DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD15_22DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -140,6 +154,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
     <div class="keyname" id="keyName"></div>
     <div class="keyfr" id="keyFr"></div>
     <div class="conf" id="keyConf"></div>
+    <div class="meterbox" id="meter"></div>
     <div class="scale" id="scale"></div>
     <div class="mods" id="mods"></div>
    </div>
@@ -159,6 +174,12 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
    <button class="btn" id="mark" type="button" style="background:var(--acc)">Partition : début ici</button>
   </div>
   <p class="small" id="markinfo">Pendant l'écoute, touchez « Partition : début ici » au moment où le passage commence, puis « Fin ici » quand il se termine : la partition de ce passage se crée toute seule.</p>
+ </section>
+
+ <section id="bars" class="hide">
+  <h2>Grille des accords</h2>
+  <p class="small" id="barsInfo">Une case par mesure, avec l'accord de base (majeur ou mineur) et son degré. Touchez une mesure pour écouter à partir de là.</p>
+  <div class="bgrid" id="bgrid"></div>
  </section>
 
  <section id="opt" class="hide">
@@ -182,7 +203,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD14_21DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD15_22DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -240,9 +261,11 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  </section>
 
  <section id="seq" class="hide">
-  <h2>Grille au fil du morceau</h2>
-  <p class="small">Touchez un accord pour écouter le morceau à partir de cet endroit.</p>
+  <div class="opts"><h2 style="margin:0">Détail des accords au fil du morceau</h2><button class="btn alt2" id="seqT" type="button" aria-expanded="false">Afficher le détail</button></div>
+  <div id="seqIn" class="hide">
+  <p class="small">Chaque changement d'accord détecté, avec son heure. Touchez un accord pour écouter le morceau à partir de cet endroit.</p>
   <div class="grid" id="grid"></div>
+  </div>
  </section>
 
  <section>
@@ -632,7 +655,102 @@ const Core = (() => {
     return { root: best.root, type: best.type, pcs: best.pcs, s: bs };
   }
 
-  return { bestChord, analyzeSignal, makeFrameAnalyzer, detectChords, detectKey, keyTimeline, keyScores, compress,
+
+  // ---------- Rythme : temps, mesure (4/4, 3/4, 6/8, 12/8), premier temps des mesures ----------
+  // x : signal mono, sr : fréquence. Renvoie {bpm (du temps), beats (s), meter: '4/4'|'3/4'|'6/8'|'12/8', sure, perBar, downbeat (indice du 1er temps fort)}
+  async function rhythm(x, sr, onProgress) {
+    const N = 2048, H = 256, fps = sr / H, n = Math.max(2, Math.floor((x.length - N) / H));
+    const win = new Float64Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    const nb = N / 2, bassK = Math.round(200 * N / sr), pcOf = new Int8Array(nb).fill(-1);
+    for (let k = 1; k < nb; k++) { const f = k * sr / N; if (f > 60 && f < 2000) pcOf[k] = ((Math.round(12 * Math.log2(f / 440) + 69) % 12) + 12) % 12; }
+    const flux = new Float64Array(n), bass = new Float64Array(n), C = new Float64Array(n * 12);
+    let prev = new Float64Array(nb), cur = new Float64Array(nb);
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let t = 0; t < n; t++) {
+      const o = t * H;
+      for (let i = 0; i < N; i++) { re[i] = (x[o + i] || 0) * win[i]; im[i] = 0; }
+      fft(re, im);
+      let fl = 0, bl = 0;
+      for (let k = 0; k < nb; k++) {
+        const m = Math.hypot(re[k], im[k]); cur[k] = Math.log1p(100 * m);
+        if (t) { const d = cur[k] - prev[k]; if (d > 0) { fl += d; if (k < bassK) bl += d; } }
+        if (pcOf[k] >= 0) C[t * 12 + pcOf[k]] += m;
+      }
+      flux[t] = fl; bass[t] = bl; [prev, cur] = [cur, prev];
+      if (onProgress && t % 2000 === 0) await onProgress(t / n);
+    }
+    // nouveauté harmonique : écart entre les accords avant et après chaque instant
+    const w2 = Math.round(0.35 * fps), cs = new Float64Array((n + 1) * 12);
+    for (let t = 0; t < n; t++) { let z = 0; for (let k = 0; k < 12; k++) z += C[t * 12 + k] ** 2; z = Math.sqrt(z) || 1; for (let k = 0; k < 12; k++) cs[(t + 1) * 12 + k] = cs[t * 12 + k] + C[t * 12 + k] / z; }
+    const nov = new Float64Array(n);
+    for (let t = w2; t < n - w2; t++) {
+      let ab = 0, aa = 0, bb = 0;
+      for (let k = 0; k < 12; k++) { const a = cs[t * 12 + k] - cs[(t - w2) * 12 + k], b = cs[(t + w2) * 12 + k] - cs[t * 12 + k]; ab += a * b; aa += a * a; bb += b * b; }
+      nov[t] = 1 - ab / (Math.sqrt(aa * bb) || 1);
+    }
+    const prep = e => { // retire la moyenne glissante (1 s), garde le positif, normalise
+      const L = Math.round(fps), o = new Float64Array(e.length); let s = 0;
+      for (let i = 0; i < e.length; i++) { s += e[i]; if (i >= L) s -= e[i - L]; const j = i - (L >> 1); if (j >= 0) o[j] = Math.max(0, e[j] - s / Math.min(L, i + 1)); }
+      let mu = 0, sd = 0; for (const v of o) mu += v / o.length; for (const v of o) sd += (v - mu) ** 2 / o.length; sd = Math.sqrt(sd) || 1;
+      return o.map(v => v / sd);
+    };
+    const FL = prep(flux), BA = prep(bass);
+    const ac = (e, l) => { let s = 0; for (let i = 0; i + l < e.length; i++) s += e[i] * e[i + l]; return s / e.length; };
+    // tempo (temps entre 50 et 200), préférence autour de 100
+    let bpm = 100, best = -1;
+    const cache = new Map(), A = l => cache.has(l) ? cache.get(l) : (cache.set(l, ac(FL, l)), cache.get(l));
+    for (let b = 50; b <= 200; b += 0.5) {
+      const l = Math.round(60 * fps / b), w = Math.exp(-0.5 * (Math.log2(b / 100) / 0.8) ** 2);
+      const sc = (A(l) + 0.5 * A(2 * l) + 0.25 * A(4 * l)) * w; if (sc > best) { best = sc; bpm = b; }
+    }
+    // suivi des temps (Ellis)
+    const T = 60 * fps / bpm, score = new Float64Array(n), back = new Int32Array(n).fill(-1);
+    const lo = Math.round(T / 2), hi = Math.round(2 * T);
+    for (let t = 0; t < n; t++) {
+      let bs = -1e9, bp = -1;
+      for (let p = Math.max(0, t - hi); p <= t - lo; p++) { const s = score[p] - 100 * Math.log((t - p) / T) ** 2; if (s > bs) { bs = s; bp = p; } }
+      if (bp >= 0 && bs > 0) { score[t] = FL[t] + bs; back[t] = bp; } else score[t] = FL[t];
+    }
+    let t = n - 1; for (let i = Math.max(0, n - Math.round(T)); i < n; i++) if (score[i] > score[t]) t = i;
+    const B = []; while (t >= 0) { B.unshift(t); t = back[t]; }
+    const val = (e, q) => { const i = Math.round(q); let m = 0; for (let k = i - 3; k <= i + 3; k++) if (k >= 0 && k < e.length) m = Math.max(m, e[k]); return m; };
+    // subdivision ternaire du temps ?
+    let th = 0, ha = 0;
+    for (let i = 0; i + 1 < B.length; i++) { const a = B[i], d = B[i + 1] - a; th += Math.min(val(FL, a + d / 3), val(FL, a + 2 * d / 3)); ha += val(FL, a + d / 2); }
+    const comp = ha ? th / ha : 0;
+    // regroupement des temps : changements d'accord et basses qui reviennent tous les k temps
+    const NB = B.map(b => val(nov, b)), BB = B.map(b => val(BA, b));
+    const fold = k => { let bestS = -9, ph0 = 0;
+      for (let ph = 0; ph < k; ph++) { let a = 0, na = 0, o = 0, no = 0;
+        B.forEach((_, i) => { const v = NB[i] + 0.5 * BB[i]; if (i % k === ph) { a += v; na++; } else { o += v; no++; } });
+        const s = (na ? a / na : 0) - (no ? o / no : 0); if (s > bestS) { bestS = s; ph0 = ph; } }
+      return { s: bestS, ph: ph0 }; };
+    const F = {}; for (const k of [2, 3, 4, 6, 8]) F[k] = fold(k);
+    let mz = 0; for (const v of nov) mz += v / n; const NZ = nov.map(v => v - mz); let bz = 0; for (const v of BA) bz += v / n; const BZ = BA.map(v => v - bz);
+    const a1n = ac(NZ, 1) || 1, a1b = ac(BZ, 1) || 1;
+    const AA = k => { let m = -9, mb = -9; for (let j = -3; j <= 3; j++) { const l = Math.round(k * T) + j; m = Math.max(m, ac(NZ, l) / a1n); mb = Math.max(mb, ac(BZ, l) / a1b); } return m + 0.5 * mb; };
+    const AC = {}; for (const k of [2, 3, 4, 6, 8]) AC[k] = AA(k);
+    const S = k => F[k].s + 0.5 * F[2 * k].s, Q = k => AC[k] + 0.5 * AC[2 * k];
+    const triple = S(3) > 1.25 * Math.max(S(2), S(4)) && Q(3) > Math.max(Q(2), Q(4)) + 0.05;
+    let meter, perBar, sure, beatBpm = bpm, beats = B.map(b => b / fps);
+    if (comp > 1.2) { perBar = S(4) > S(2) ? 4 : 2; meter = perBar === 4 ? '12/8' : '6/8'; sure = comp > 1.5; }
+    else if (triple) {
+      const P = 60 / bpm;
+      if (P < 0.56 && 3 * P < 1.9) { // temps rapides groupés par 3 : 6/8 (le temps devient la noire pointée)
+        meter = '6/8'; perBar = 2; beatBpm = bpm * 2 / 3;
+        const ph = F[3].ph, nb2 = [];
+        for (let i = ph % 3; i < beats.length; i += 3) { nb2.push(beats[i]); if (i + 3 < beats.length) nb2.push(beats[i] + 1.5 * (beats[i + 1] - beats[i])); }
+        // temps avant le premier temps fort
+        const pre = []; for (let i = (ph % 3) - 3; i >= -3 && beats.length > 2; i -= 3) {}
+        beats = nb2; sure = S(3) > 2 * Math.max(S(2), S(4));
+        return { bpm: beatBpm, beats, meter, perBar, sure, downbeat: 0, comp, S: [S(2), S(3), S(4)] };
+      }
+      meter = '3/4'; perBar = 3; sure = S(3) > 2 * Math.max(S(2), S(4));
+    } else { meter = '4/4'; perBar = 4; sure = Math.abs(S(4) - S(3)) > 0.15; }
+    return { bpm: beatBpm, beats, meter, perBar, sure, downbeat: F[perBar].ph, comp, S: [S(2), S(3), S(4)] };
+  }
+
+  return { bestChord, analyzeSignal, rhythm, makeFrameAnalyzer, detectChords, detectKey, keyTimeline, keyScores, compress,
            keyName, chordName, chordFr, degree, scaleNotes, chordStats, tidy, noteName, useFlats, TYPES, buildTemplates };
 })();
 
@@ -1683,7 +1801,7 @@ async function toMono22k(buf) {
   }
 }
 async function analyzeBuffer(buf, name) {
-  pst.meter = 0; st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false; markA = null; $('mark').textContent = 'Partition : début ici';
+  pst.meter = 0; pst.bpm0 = 0; st.rh = null; st.bars = []; st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false; markA = null; $('mark').textContent = 'Partition : début ici';
   ['score', 'popts'].forEach(i => $(i).classList.add('hide')); $('pinfo').textContent = '';
   status('Préparation du son…', 0.05);
   let { x, sr } = await toMono22k(buf);
@@ -1696,6 +1814,10 @@ async function analyzeBuffer(buf, name) {
   status('Analyse des notes…', 0.08);
   st.an = await Core.analyzeSignal(x, sr, p => new Promise(r => { status('Analyse des notes… ' + Math.round(p * 100) + ' %', 0.08 + 0.9 * p); setTimeout(r, 0); }));
   st.name = name;
+  status('Analyse du rythme…', 0.97);
+  try { st.rh = await Core.rhythm(x, sr); } catch (e) { console.error(e); st.rh = null; }
+  // la partition part de la mesure entendue (6/8 : tempo en noire pointée)
+  pst.meter = st.rh ? (st.rh.meter === '3/4' ? 3 : /8$/.test(st.rh.meter) ? 6 : 4) : 0; pst.bpm0 = st.rh && pst.meter === 6 ? st.rh.bpm : 0;
   compute();
   const tu = st.an.tuning * 100;
   status('« ' + name + ' » : ' + fmt(buf.duration) + ' analysées' + (Math.abs(tu) > 12 ? ' · diapason décalé de ' + (tu > 0 ? '+' : '') + tu.toFixed(0) + ' centièmes de demi-ton' : '') + '. Touchez Lecture pour suivre les accords.', null);
@@ -1727,7 +1849,7 @@ function compute() {
 
 function render() {
   const k = st.key, kn = Core.keyName(k), info = st.keyInfo;
-  ['res', 'play', 'opt', 'stats', 'seq', 'part'].forEach(id => $(id).classList.remove('hide'));
+  ['res', 'play', 'bars', 'opt', 'stats', 'seq', 'part'].forEach(id => $(id).classList.remove('hide'));
   $('keyName').textContent = kn.lettre;
   $('keyFr').textContent = '(' + kn.fr + ')';
   $('keyConf').textContent = 'Fiabilité : ' + info.conf;
@@ -1752,6 +1874,7 @@ function render() {
     parts.push(`<button type="button" class="chip" data-i="${i}" data-t="${s.start.toFixed(2)}"><b>${esc(Core.chordName(s, kref))}</b><em>${esc(Core.degree(s, kref))}</em><small>${fmt(s.start)}</small></button>`);
   });
   $('grid').innerHTML = parts.join('');
+  renderBars();
   const d = st.buf ? st.buf.duration : 0;
   $('seek').max = d.toFixed(1);
   if (!st.passSet) { $('pa').value = '0:00'; $('pb').value = fmt(Math.min(60, d)); st.passSet = true; } showLen();
@@ -1759,6 +1882,64 @@ function render() {
   showNow(st.segs.find(s => s.root >= 0), null);
 }
 
+$('seqT').addEventListener('click', () => { const h = $('seqIn').classList.toggle('hide'); $('seqT').textContent = h ? 'Afficher le détail' : 'Masquer le détail'; $('seqT').setAttribute('aria-expanded', String(!h)); });
+// ---------- Mesure et grille en mesures ----------
+const baseType = t => t === 'm' || t === 'm7' ? 'm' : t === 'm7b5' ? 'm7b5' : 'maj';
+function barChords() {
+  const R = st.rh; if (!R || !R.beats || R.beats.length < 4) return [];
+  const B = R.beats, per = R.perBar, out = [];
+  for (let i = R.downbeat || 0; i + per <= B.length; i += per) {
+    const t0 = B[i], t1 = i + per < B.length ? B[i + per] : B[i + per - 1] + (B[i + per - 1] - B[i + per - 2]);
+    const at = [];
+    for (let j = 0; j < per; j++) {
+      const a = B[i + j], b = B[i + j + 1] || a + 0.5, t = a + 0.35 * (b - a);
+      const sg = st.segs.find(x => t >= x.start && t < x.end);
+      at.push(sg && sg.root >= 0 ? { root: sg.root, type: baseType(sg.type) } : null);
+    }
+    // 1 accord par mesure, ou 2 si l'accord change à la moitié de la mesure
+    const half = Math.floor(per / 2), A = at[0] || at.find(Boolean) || null, H = at[half];
+    const same = (x, y) => (!x && !y) || (x && y && x.root === y.root && x.type === y.type);
+    const ch = (per >= 2 && H && !same(A, H)) ? [A, H] : [A];
+    out.push({ t0, t1, ch });
+  }
+  return out;
+}
+function renderBars() {
+  const R = st.rh, k = st.key;
+  if (!R) { $('bars').classList.add('hide'); $('meter').textContent = ''; return; }
+  const note = /8$/.test(R.meter) ? ' à la noire pointée' : ' à la noire';
+  $('meter').innerHTML = 'Mesure : ' + esc(R.meter) + ' <small>· tempo ' + Math.round(R.bpm) + note + (R.sure ? '' : ' · à confirmer à l\u2019écoute') + '</small>';
+  const tl = (st.tl || []).filter(s => s.end - s.start >= 20);
+  const bars = barChords(); st.bars = bars;
+  const cell = (c, kref) => c ? `<span class="c"><b>${esc(Core.chordName(c, kref))}</b><em>${esc(Core.degree(c, kref))}</em></span>` : '<span class="c"><b>–</b></span>';
+  const html = []; let prev = null, lastKey = null;
+  bars.forEach((b, i) => {
+    const kk = tl.length > 1 ? tl.find(t => b.t0 >= t.start && b.t0 < t.end) : null;
+    if (kk && kk.id !== lastKey) { html.push(`<div class="ks">En ${esc(Core.keyName(kk).lettre)} à partir de ${fmt(kk.start)}</div>`); lastKey = kk.id; prev = null; }
+    const kref = kk || k;
+    if (i % 4 === 0 || (html.length && html[html.length - 1].startsWith('<div class="ks"'))) {
+      html.push(`<div class="tm">${fmt(b.t0)}</div>`);
+      for (let p = 0; p < i % 4; p++) html.push('<div class="bar" aria-hidden="true"></div>');
+    }
+    const key = b.ch.map(c => c ? c.root + c.type : '-').join('|');
+    const inner = key === prev ? '<span class="rep" aria-label="même accord">%</span>' : b.ch.length > 1
+      ? `<span class="c"><b>${b.ch.map(c => esc(c ? Core.chordName(c, kref) : '–')).join(' · ')}</b><em>${b.ch.map(c => esc(c ? Core.degree(c, kref) : '')).join(' · ')}</em></span>`
+      : cell(b.ch[0], kref);
+    html.push(`<button type="button" class="bar${b.ch.length > 1 && key !== prev ? ' dbl' : ''}" data-b="${i}" data-t="${b.t0.toFixed(2)}"><small>${i + 1}</small>${inner}</button>`);
+    prev = key;
+  });
+  $('bgrid').innerHTML = html.join('');
+}
+$('bgrid').addEventListener('click', e => { const b = e.target.closest('button.bar'); if (!b || !st.buf) return; startPlay(+b.dataset.t); });
+let lastB = -1;
+function followBars(t) {
+  const bars = st.bars || []; let i = -1;
+  for (let j = 0; j < bars.length; j++) if (t >= bars[j].t0 && t < bars[j].t1) { i = j; break; }
+  if (i === lastB) return; lastB = i;
+  document.querySelectorAll('.bar.cur').forEach(c => c.classList.remove('cur'));
+  const c = document.querySelector(`.bar[data-b="${i}"]`);
+  if (c) { c.classList.add('cur'); if (st.playing) { const r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+}
 // options
 for (const g of ['voc', 'lis']) $(g).addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1841,7 +2022,7 @@ function follow(t) {
   const c = document.querySelector(`.chip[data-i="${i}"]`);
   if (c) { c.classList.add('cur'); if (st.playing) { const r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
 }
-function tick() { if (!st.playing) return; updTime(); follow(now()); followScore(now()); requestAnimationFrame(tick); }
+function tick() { if (!st.playing) return; updTime(); follow(now()); followBars(now()); followScore(now()); requestAnimationFrame(tick); }
 
 // ---------- Partition ----------
 const LIBS = { tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js', abc: 'https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js' };
@@ -1873,7 +2054,7 @@ $('pgo').addEventListener('click', async () => {
     await bp.evaluateModel(x, (f, o, c) => { F.push(...f); O.push(...o); C.push(...c); }, p => pprog(0.05 + 0.9 * p));
     const ev = BP.noteFramesToTime(BP.outputToNotesPoly(F, O, 0.5, 0.3, 11, true, null, null, true, 11));
     st.notes = ev.map(n => ({ t: n.startTimeSeconds + t0, d: n.durationSeconds, m: n.pitchMidi, a: n.amplitude })).sort((a, b) => a.t - b.t);
-    pst.t0 = t0; pst.t1 = t1; pst.bpm = 0; pst.style = ''; pst.lyr = null; pst.lsh = 0; $('ltext').value = ''; $('lsh').textContent = 'décalage 0';
+    pst.t0 = t0; pst.t1 = t1; pst.bpm = pst.bpm0 || 0; pst.style = ''; pst.lyr = null; pst.lsh = 0; $('ltext').value = ''; $('lsh').textContent = 'décalage 0';
     drawScore();
   } catch (err) {
     console.error(err);
@@ -2166,7 +2347,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD14_21DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD15_22DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
