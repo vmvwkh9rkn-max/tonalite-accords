@@ -64,7 +64,7 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .seg button{border:0;background:none;color:var(--ink);font:500 15px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--band);color:#fff}
 .rows{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center}
 .row .n{font-weight:700;font-family:Sora,sans-serif;font-size:18px}
 .row .n small{font-family:Inter;font-weight:600;color:var(--acc);font-size:13px;margin-left:6px}
 .row .t{height:26px;background:var(--sup);border-radius:6px;overflow:hidden;position:relative}
@@ -90,6 +90,8 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .bar .rep{font-size:20px;color:var(--soft)}
 .bar small{position:absolute;left:4px;top:2px;font-size:9px;color:var(--soft)}
 .bar.cur{background:var(--acc);color:#fff}.bar.cur .c em,.bar.cur small,.bar.cur .rep{color:#fff}
+.row .n .cn{display:block;margin-top:2px;font-family:Inter,sans-serif;font-size:14px;font-weight:700;white-space:nowrap}
+.row .n .cn i{font-style:normal;color:var(--ink)}.row .n .cn i.n3{color:#2E7D32}.row .n .cn i.n7{color:#d32f2f}
 .chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 10px;min-height:52px;min-width:64px;cursor:pointer;text-align:left;font:inherit;line-height:1.15}
 .chip b{display:block;font-family:Sora,sans-serif;font-size:17px}
 .chip em{font-style:normal;font-size:12px;color:var(--acc);font-weight:600}
@@ -130,7 +132,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD17_22DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD18_22DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -218,7 +220,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD17_22DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD18_22DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1865,6 +1867,25 @@ function compute() {
   render();
 }
 
+// notes de l'accord, écrites d'après la lettre de la fondamentale (A♭ C E♭, F♯ A C♯) ; tierce en vert, septième en rouge
+function spellChord(sg, k) {
+  const L = 'CDEFGAB', NAT = [0, 2, 4, 5, 7, 9, 11];
+  const sp = nm => { const rl = L.indexOf(nm[0]); return Core.TYPES[sg.type].iv.map((iv, j) => {
+    const l = L[(rl + [0, 2, 4, 6][j]) % 7], pc = (sg.root + iv) % 12, a = ((pc - NAT[L.indexOf(l)]) % 12 + 18) % 12 - 6;
+    return l + (a === 1 ? '♯' : a === -1 ? '♭' : a === 2 ? '𝄪' : a === -2 ? '𝄫' : ''); }); };
+  let name = Core.chordName(sg, k), notes = sp(name);
+  // D♭m = D♭ F♭ A♭ : on écrit plutôt C♯m = C♯ E G♯ (et l'inverse pour les dièses)
+  if (notes.some(n => /𝄫|𝄪|F♭|C♭|E♯|B♯/.test(n))) {
+    const r = Core.noteName(sg.root, !/♭/.test(name));
+    const nm2 = r + Core.TYPES[sg.type].suf, n2 = sp(nm2);
+    if (!n2.some(n => /𝄫|𝄪|F♭|C♭|E♯|B♯/.test(n))) { name = nm2; notes = n2; }
+  }
+  return { name, notes };
+}
+const frChord = (name, sg) => ({ C: 'do', D: 'ré', E: 'mi', F: 'fa', G: 'sol', A: 'la', B: 'si' }[name[0]] + (name[1] === '♯' ? ' dièse' : name[1] === '♭' ? ' bémol' : '') + ' ' + Core.TYPES[sg.type].fr);
+function chordNotes(sg, k) {
+  return spellChord(sg, k).notes.map((t, j) => `<i class="${j === 1 ? 'n3' : j === 3 ? 'n7' : ''}">${esc(t)}</i>`).join(' ');
+}
 function render() {
   const k = st.key, kn = Core.keyName(k), info = st.keyInfo;
   ['res', 'g8', 'play', 'bars', 'opt', 'stats', 'seq', 'part'].forEach(id => $(id).classList.remove('hide'));
@@ -1880,7 +1901,7 @@ function render() {
   $('mods').innerHTML = tl.length > 1 ? '<b>Changements de tonalité :</b> ' + tl.map(s => esc(Core.keyName(s).court) + ' <span class="small">(' + fmt(s.start) + ')</span>').join(' → ') : '';
   // statistiques
   const stats = Core.chordStats(st.segs).slice(0, 12), mx = stats[0] ? stats[0].share : 1;
-  $('rows').innerHTML = stats.map(s => `<div class="row"><div class="n">${esc(Core.chordName(s, k))}<small>${esc(Core.degree(s, k))}</small></div><div class="t"><b style="width:${(s.share / mx * 100).toFixed(1)}%"></b><span>${esc(Core.chordFr(s, k))}</span></div><div class="p">${Math.round(s.share * 100)} %</div></div>`).join('');
+  $('rows').innerHTML = stats.map(s => `<div class="row"><div class="n">${esc(spellChord(s, k).name)}<small>${esc(Core.degree(s, k))}</small><span class="cn">${chordNotes(s, k)}</span></div><div class="t"><b style="width:${(s.share / mx * 100).toFixed(1)}%"></b><span>${esc(frChord(spellChord(s, k).name, s))}</span></div><div class="p">${Math.round(s.share * 100)} %</div></div>`).join('');
   // grille
   const parts = [];
   let lastKey = null;
@@ -2414,7 +2435,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD17_22DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD18_22DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
