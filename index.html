@@ -81,11 +81,16 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .sc span.on{border-color:var(--acc);color:var(--ink)}.sc span.on em{color:var(--acc);font-weight:600}
 .bgrid .tm{font-size:11px;color:var(--soft);padding:4px 6px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--bg)}
 .bgrid .ks{grid-column:1/-1;font-weight:600;color:var(--acc);padding:6px 8px;border-bottom:1px solid var(--line);background:var(--bg)}
-.bar{border:0;border-left:1.5px solid var(--ink);border-bottom:1px solid var(--line);background:#fff;color:var(--ink);min-height:58px;padding:4px 6px;font:inherit;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;position:relative}
+.bar{min-width:0;border:0;border-left:1.5px solid var(--ink);border-bottom:1px solid var(--line);background:#fff;color:var(--ink);min-height:58px;padding:4px 6px;font:inherit;cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center;position:relative}
 .bar .c{display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .bar .c b{font-family:Sora,sans-serif;font-size:19px}
 .bar .c em{font-style:normal;font-size:11px;color:var(--acc);font-weight:600}
-.bar.dbl{gap:3px;padding:4px 2px}.bar.dbl .c b{font-size:14px}.bar.dbl .c em{font-size:9px}
+.bar.dbl{background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--ink) calc(50% - 0.6px),var(--ink) calc(50% + 0.6px),transparent calc(50% + 1px)) #fff;min-height:64px}
+.bar.dbl.cur{background:linear-gradient(to bottom right,transparent calc(50% - 1px),#fff calc(50% - 0.6px),#fff calc(50% + 0.6px),transparent calc(50% + 1px)) var(--acc)}
+.bar.dbl{justify-content:space-between;align-items:stretch;padding:4px 6px 4px 16px;min-width:0;overflow:hidden}
+.bar .c b,.bar .d b{width:auto;height:auto;background:none}
+.bar .d{display:flex;flex-direction:column;line-height:1.05}.bar .d b{font-family:Sora,sans-serif;font-size:15px}.bar .d em{font-style:normal;font-size:10px;color:var(--acc);font-weight:600}
+.bar .d1{align-self:flex-start;align-items:flex-start}.bar .d2{align-self:flex-end;align-items:flex-end}.bar.cur .d em{color:#fff}
 .bar .two{width:1px;align-self:stretch;background:var(--line);transform:skewX(-20deg)}
 .bar .rep{font-size:20px;color:var(--soft)}
 .bar small{position:absolute;left:4px;top:2px;font-size:9px;color:var(--soft)}
@@ -132,7 +137,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD18_22DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD19_22DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -194,7 +199,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  <section id="bars" class="hide">
   <div class="opts"><h2 style="margin:0">Grille complète des accords</h2><button class="btn alt2" id="barsT" type="button" aria-expanded="false">Afficher la grille complète</button></div>
   <div id="barsIn" class="hide">
-  <p class="small" id="barsInfo">Une case par mesure, avec l'accord de base (majeur ou mineur) et son degré. Touchez une mesure pour écouter à partir de là.</p>
+  <p class="small" id="barsInfo">Une case par mesure, avec l'accord de base (majeur ou mineur) et son degré. Case coupée en diagonale : l'accord en haut à gauche se joue sur la première moitié de la mesure, celui en bas à droite à partir du milieu. Touchez une mesure pour écouter à partir de là.</p>
   <div class="bgrid" id="bgrid"></div>
   </div>
  </section>
@@ -220,7 +225,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD18_22DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD19_22DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -249,7 +254,8 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
     <span class="num" aria-label="Tempo"><button type="button" id="bdn" aria-label="Tempo plus lent">−</button><output id="bpm">– bpm</output><button type="button" id="bup" aria-label="Tempo plus rapide">+</button><button type="button" id="bx2" aria-label="Doubler le tempo">×2</button><button type="button" id="bd2" aria-label="Diviser le tempo par deux">÷2</button></span>
     <button class="btn" id="pprint" type="button" style="background:var(--band);color:#fff">Imprimer ou PDF</button>
    </div>
-   <div class="lyr hide">
+   <button class="btn alt2" id="lyrT" type="button" aria-expanded="false" style="margin-top:10px">Ajouter des paroles</button>
+   <div class="lyr hide" id="lyrBox">
     <h3>Paroles sous la mélodie</h3>
     <div class="opts">
      <button class="btn main" id="lauto" type="button">Reconnaître les paroles</button>
@@ -1923,6 +1929,8 @@ function render() {
 
 $('barsT').addEventListener('click', () => { const h = $('barsIn').classList.toggle('hide'); $('barsT').textContent = h ? 'Afficher la grille complète' : 'Masquer la grille complète'; $('barsT').setAttribute('aria-expanded', String(!h)); });
 // Grille type : la suite de 8 mesures la plus fréquente du morceau (début de phrase toutes les 4 mesures)
+// case coupée en diagonale : 1er accord en haut à gauche (1re moitié), 2e en bas à droite (à partir du milieu)
+const dblCell = (ch, k) => ch.map((c, j) => `<span class="d d${j + 1}"><b>${esc(c ? Core.chordName(c, k) : '–')}</b><em>${esc(c ? Core.degree(c, k) : '')}</em></span>`).join('');
 function renderG8() {
   const bars = st.bars || [], k = st.key;
   const kOf = b => b.ch.map(c => c ? c.root + c.type : '-').join('|');
@@ -1937,7 +1945,7 @@ function renderG8() {
   if (!best) { $('g8grid').innerHTML = ''; $('g8info').textContent = 'Morceau trop court pour une grille de 8 mesures.'; }
   else {
     const seq = bars.slice(best.i, best.i + 8);
-    $('g8grid').innerHTML = seq.map((b, j) => `<div class="bar${b.ch.length > 1 ? ' dbl' : ''}"><small>${j + 1}</small>${b.ch.length > 1 ? `<span class="c"><b>${b.ch.map(c => esc(c ? Core.chordName(c, k) : '–')).join(' · ')}</b><em>${b.ch.map(c => esc(c ? Core.degree(c, k) : '')).join(' · ')}</em></span>` : cell(b.ch[0])}</div>`).join('');
+    $('g8grid').innerHTML = seq.map((b, j) => `<div class="bar${b.ch.length > 1 ? ' dbl' : ''}"><small>${j + 1}</small>${b.ch.length > 1 ? dblCell(b.ch, k) : cell(b.ch[0])}</div>`).join('');
     $('g8info').textContent = 'Les 8 mesures qui reviennent le plus souvent' + (best.n > 1 ? ' (' + best.n + ' fois, la première à ' + fmt(bars[best.i].t0) + ')' : ' (à partir de ' + fmt(bars[best.i].t0) + ')') + ', avec les accords de base et leur degré en ' + Core.keyName(k).lettre + '.';
   }
   // accords de la gamme (mineur : avec V majeur, très courant)
@@ -1952,6 +1960,7 @@ function renderG8() {
     return `<span class="${on ? 'on' : ''}"><b>${esc(nm)}</b><em>${esc(dg)}</em></span>`;
   }).join('');
 }
+$('lyrT').addEventListener('click', () => { const h = $('lyrBox').classList.toggle('hide'); $('lyrT').textContent = h ? 'Ajouter des paroles' : 'Masquer le panneau des paroles'; $('lyrT').setAttribute('aria-expanded', String(!h)); });
 $('seqT').addEventListener('click', () => { const h = $('seqIn').classList.toggle('hide'); $('seqT').textContent = h ? 'Afficher le détail' : 'Masquer le détail'; $('seqT').setAttribute('aria-expanded', String(!h)); });
 // ---------- Mesure et grille en mesures ----------
 const baseType = t => t === 'm' || t === 'm7' ? 'm' : t === 'm7b5' ? 'm7b5' : 'maj';
@@ -1992,9 +2001,7 @@ function renderBars() {
       for (let p = 0; p < i % 4; p++) html.push('<div class="bar" aria-hidden="true"></div>');
     }
     const key = b.ch.map(c => c ? c.root + c.type : '-').join('|');
-    const inner = key === prev ? '<span class="rep" aria-label="même accord">%</span>' : b.ch.length > 1
-      ? `<span class="c"><b>${b.ch.map(c => esc(c ? Core.chordName(c, kref) : '–')).join(' · ')}</b><em>${b.ch.map(c => esc(c ? Core.degree(c, kref) : '')).join(' · ')}</em></span>`
-      : cell(b.ch[0], kref);
+    const inner = key === prev ? '<span class="rep" aria-label="même accord">%</span>' : b.ch.length > 1 ? dblCell(b.ch, kref) : cell(b.ch[0], kref);
     html.push(`<button type="button" class="bar${b.ch.length > 1 && key !== prev ? ' dbl' : ''}" data-b="${i}" data-t="${b.t0.toFixed(2)}"><small>${i + 1}</small>${inner}</button>`);
     prev = key;
   });
@@ -2435,7 +2442,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD18_22DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD19_22DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
