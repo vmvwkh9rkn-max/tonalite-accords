@@ -130,7 +130,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD16_22DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD17_22DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -218,7 +218,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD16_22DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD17_22DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1816,6 +1816,8 @@ async function toMono22k(buf) {
   }
 }
 async function analyzeBuffer(buf, name) {
+  if (st.url) { try { URL.revokeObjectURL(st.url); } catch (e) {} }
+  st.url = st.pendingUrl || wavUrl(buf); st.pendingUrl = null; if (st.el) st.el.src = st.url;
   pst.meter = 0; pst.bpm0 = 0; st.rh = null; st.bars = []; st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false; markA = null; $('mark').textContent = 'Partition : début ici';
   ['score', 'popts'].forEach(i => $(i).classList.add('hide')); $('pinfo').textContent = '';
   status('Préparation du son…', 0.05);
@@ -1845,6 +1847,7 @@ $('file').addEventListener('change', async e => {
     const ab = await f.arrayBuffer();
     const ctx = getCtx();
     const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+    st.pendingUrl = URL.createObjectURL(f);
     await analyzeBuffer(buf, f.name);
   } catch (err) {
     console.error(err);
@@ -1979,13 +1982,17 @@ function renderBars() {
 }
 $('bgrid').addEventListener('click', e => { const b = e.target.closest('button.bar'); if (!b || !st.buf) return; startPlay(+b.dataset.t); });
 let lastB = -1;
+// défilement automatique seulement si la personne ne fait pas défiler elle-même la page
+let userScrollT = 0;
+for (const ev of ['wheel', 'touchmove', 'mousedown', 'keydown']) window.addEventListener(ev, () => { userScrollT = performance.now(); }, { passive: true });
+const mayScroll = () => performance.now() - userScrollT > 8000;
 function followBars(t) {
   const bars = st.bars || []; let i = -1;
   for (let j = 0; j < bars.length; j++) if (t >= bars[j].t0 && t < bars[j].t1) { i = j; break; }
   if (i === lastB) return; lastB = i;
   document.querySelectorAll('.bar.cur').forEach(c => c.classList.remove('cur'));
   const c = document.querySelector(`.bar[data-b="${i}"]`);
-  if (c) { c.classList.add('cur'); if (st.playing) { const r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+  if (c) { c.classList.add('cur'); if (st.playing && mayScroll()) { const r = c.getBoundingClientRect(); if (r.height && (r.top < 0 || r.bottom > innerHeight) && r.top > -innerHeight && r.bottom < 2 * innerHeight) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
 }
 // options
 for (const g of ['voc', 'lis']) $(g).addEventListener('click', e => {
@@ -1996,23 +2003,36 @@ for (const g of ['voc', 'lis']) $(g).addEventListener('click', e => {
 });
 
 // ---------- Lecture ----------
-function now() { return st.playing ? st.ctx.currentTime - st.t0 : st.pos; }
+// Lecture par un lecteur audio du navigateur (son fiable dans Safari sur Mac et iPhone, même bouton silencieux activé)
+function audioEl() {
+  if (!st.el) {
+    st.el = new Audio(); st.el.preload = 'auto'; st.el.setAttribute('playsinline', '');
+    st.el.addEventListener('ended', () => { st.playing = false; st.pos = 0; $('pp').textContent = '▶ Lecture'; });
+  }
+  if (st.url && st.el.src !== st.url) st.el.src = st.url;
+  return st.el;
+}
+function wavUrl(buf) { // mono 16 bits, pour un enregistrement du micro
+  const d = buf.getChannelData(0), n = d.length, sr = buf.sampleRate, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
+  const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, 2 * sr, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, 2 * n, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function now() { return st.playing && st.el ? st.el.currentTime : st.pos; }
 function startPlay(at) {
-  // Safari : le son ne sort que d'un contexte audio ouvert pendant un geste ; mode lecture pour ignorer le bouton silencieux de l'iPhone
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  let ctx = getCtx();
-  if (ctx.state !== 'running' && !mic) { stopPlay(); try { ctx.close(); } catch (e) {} st.ctx = null; ctx = getCtx(); }
-  if (ctx.resume) ctx.resume();
-  stopPlay();
-  const s = ctx.createBufferSource(); s.buffer = st.buf; s.connect(ctx.destination);
-  s.onended = () => { if (st.src === s) { st.playing = false; st.pos = 0; $('pp').textContent = '▶ Lecture'; } };
-  s.start(0, Math.max(0, at)); st.src = s; st.t0 = ctx.currentTime - at; st.playing = true;
-  $('pp').textContent = '❚❚ Pause';
+  const el = audioEl(); at = Math.max(0, at || 0);
+  try { el.currentTime = at; } catch (e) {}
+  if (el.readyState < 1) el.addEventListener('loadedmetadata', () => { try { el.currentTime = at; } catch (e) {} }, { once: true });
+  const p = el.play();
+  if (p && p.catch) p.catch(err => { console.error(err); st.playing = false; $('pp').textContent = '▶ Lecture'; status('Le son n\u2019a pas pu démarrer : touchez de nouveau « Lecture ».', null); });
+  st.playing = true; $('pp').textContent = '❚❚ Pause';
   tick();
 }
 function stopPlay() {
-  if (st.src) { const s = st.src; st.src = null; try { s.stop(); } catch (e) {} }
-  if (st.playing) st.pos = st.ctx.currentTime - st.t0;
+  if (st.el && st.playing) { st.pos = st.el.currentTime; st.el.pause(); }
   st.playing = false; $('pp').textContent = '▶ Lecture';
 }
 $('pp').addEventListener('click', () => { if (!st.buf) return; if (st.playing) stopPlay(); else startPlay(st.pos); });
@@ -2067,7 +2087,7 @@ function follow(t) {
   st.key = st.keyInfo.best;
   document.querySelectorAll('.chip.cur').forEach(c => c.classList.remove('cur'));
   const c = document.querySelector(`.chip[data-i="${i}"]`);
-  if (c) { c.classList.add('cur'); if (st.playing) { const r = c.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  if (c) { c.classList.add('cur'); if (st.playing && mayScroll()) { const r = c.getBoundingClientRect(); if (r.height && (r.top < 0 || r.bottom > innerHeight) && r.top > -innerHeight && r.bottom < 2 * innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
 }
 function tick() { if (!st.playing) return; updTime(); follow(now()); followBars(now()); followScore(now()); requestAnimationFrame(tick); }
 
@@ -2394,7 +2414,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD16_22DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD17_22DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
