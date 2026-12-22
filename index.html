@@ -72,6 +72,7 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .row .t span{position:absolute;left:8px;top:3px;font-size:13px;color:var(--ink)}
 .row .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
 .grid{display:flex;flex-wrap:wrap;gap:6px}
+.song{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}.song .st{font-family:Sora,sans-serif;font-weight:800;font-size:24px;line-height:1.15}.song .sa{font-size:18px;color:var(--acc);font-weight:600;margin-top:2px}
 .meterbox{margin-top:8px;font-weight:700;font-size:17px}
 .meterbox small{font-weight:400;color:var(--soft);font-size:13px}
 .bgrid{display:grid;grid-template-columns:auto repeat(4,1fr);gap:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
@@ -137,7 +138,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD19_22DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD20_22DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -159,6 +160,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
  <section id="micNote" class="hide"><div class="note warn" id="micMsg"></div></section>
 
  <section id="res" class="hide">
+  <div id="song" class="song hide"><div class="st" id="songT"></div><div class="sa" id="songA"></div><div class="small" id="songS"></div></div>
   <h2>Tonalité</h2>
   <div class="keybox">
    <div>
@@ -225,7 +227,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD19_22DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD20_22DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1823,6 +1825,79 @@ async function toMono22k(buf) {
     return { x, sr: buf.sampleRate };
   }
 }
+// Titre et interprète écrits dans le fichier (ID3v2, ID3v1, MP4/M4A)
+function readTags(ab) {
+  const u = new Uint8Array(ab), dv = new DataView(ab), out = {};
+  const dec = (b, enc) => {
+    try {
+      if (enc === 1 || enc === 2) { const le = enc === 1 && b[0] === 0xFF && b[1] === 0xFE; const be = enc === 2 || (b[0] === 0xFE && b[1] === 0xFF);
+        let s = (b[0] === 0xFF && b[1] === 0xFE) || (b[0] === 0xFE && b[1] === 0xFF) ? b.subarray(2) : b;
+        return new TextDecoder(be && !le ? 'utf-16be' : 'utf-16le').decode(s); }
+      if (enc === 3) return new TextDecoder('utf-8').decode(b);
+      return new TextDecoder('iso-8859-1').decode(b);
+    } catch (e) { return ''; }
+  };
+  const clean = s => (s || '').replace(/\u0000/g, ' ').replace(/\s+/g, ' ').trim();
+  // ID3v2
+  if (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) {
+    const ver = u[3], ss = (a, b, c, d) => (a << 21) | (b << 14) | (c << 7) | d;
+    const size = ss(u[6], u[7], u[8], u[9]);
+    let p = 10;
+    if (u[5] & 0x40 && ver >= 3) p += ver === 4 ? ss(u[10], u[11], u[12], u[13]) : dv.getUint32(10) + 4;
+    const end = Math.min(u.length, 10 + size);
+    while (p + (ver === 2 ? 6 : 10) < end) {
+      const id = String.fromCharCode(...u.subarray(p, p + (ver === 2 ? 3 : 4)));
+      if (!/^[A-Z0-9]{3,4}$/.test(id)) break;
+      let len, h;
+      if (ver === 2) { len = (u[p + 3] << 16) | (u[p + 4] << 8) | u[p + 5]; h = 6; }
+      else { len = ver === 4 ? ss(u[p + 4], u[p + 5], u[p + 6], u[p + 7]) : dv.getUint32(p + 4); h = 10; }
+      if (len <= 0 || p + h + len > end) break;
+      const body = u.subarray(p + h, p + h + len);
+      const key = { TIT2: 'title', TT2: 'title', TPE1: 'artist', TP1: 'artist', TALB: 'album', TAL: 'album' }[id];
+      if (key && !out[key]) out[key] = clean(dec(body.subarray(1), body[0]));
+      p += h + len;
+    }
+  }
+  // ID3v1 en fin de fichier
+  if ((!out.title || !out.artist) && u.length > 128) {
+    const t = u.subarray(u.length - 128);
+    if (t[0] === 0x54 && t[1] === 0x41 && t[2] === 0x47) {
+      const s = (a, b) => clean(dec(t.subarray(a, b), 0));
+      out.title = out.title || s(3, 33); out.artist = out.artist || s(33, 63);
+    }
+  }
+  // MP4 / M4A : moov > udta > meta > ilst > ©nam / ©ART
+  if (!out.title && String.fromCharCode(...u.subarray(4, 8)) === 'ftyp') {
+    const walk = (a, b, depth) => {
+      let p = a;
+      while (p + 8 <= b) {
+        let sz = dv.getUint32(p); const ty = String.fromCharCode(...u.subarray(p + 4, p + 8));
+        if (sz === 1) sz = Number(dv.getBigUint64(p + 8)); if (sz === 0) sz = b - p; if (sz < 8) break;
+        if (['moov', 'udta', 'ilst', 'trak', 'mdia'].includes(ty)) walk(p + 8, p + sz, depth + 1);
+        else if (ty === 'meta') walk(p + 12, p + sz, depth + 1);
+        else if (ty === '\u00a9nam' || ty === '\u00a9ART' || ty === '\u00a9alb') {
+          const d = p + 8; if (String.fromCharCode(...u.subarray(d + 4, d + 8)) === 'data') {
+            const ln = dv.getUint32(d), s = clean(new TextDecoder('utf-8').decode(u.subarray(d + 16, d + ln)));
+            const k = ty === '\u00a9nam' ? 'title' : ty === '\u00a9ART' ? 'artist' : 'album'; if (!out[k]) out[k] = s;
+          }
+        }
+        p += sz;
+      }
+    };
+    try { walk(0, u.length, 0); } catch (e) {}
+  }
+  return out;
+}
+// titre affiché : étiquette du fichier, sinon nom du fichier nettoyé
+function showSong(tags, fname) {
+  let t = tags && tags.title, a = tags && tags.artist, src = 'étiquette du fichier';
+  if (!t && fname) { t = fname.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_]+/g, ' ').replace(/\s*[\[(][^\])]*(officiel|official|lyrics?|paroles|audio|video|vidéo|clip|hd|hq|remaster)[^\])]*[\])]/gi, '').replace(/\s+/g, ' ').trim(); src = 'nom du fichier';
+    const m = t.match(/^(.+?)\s+-\s+(.+)$/); if (m) { a = m[1]; t = m[2]; } }
+  if (!t) { $('song').classList.add('hide'); return; }
+  $('song').classList.remove('hide');
+  $('songT').textContent = t; $('songA').textContent = a || '';
+  $('songS').textContent = src === 'nom du fichier' ? 'D\u2019après le nom du fichier (le fichier ne contient pas d\u2019étiquette titre et interprète)' : 'D\u2019après l\u2019étiquette du fichier';
+}
 async function analyzeBuffer(buf, name) {
   if (st.url) { try { URL.revokeObjectURL(st.url); } catch (e) {} }
   st.url = st.pendingUrl || wavUrl(buf); st.pendingUrl = null; if (st.el) st.el.src = st.url;
@@ -1853,6 +1928,8 @@ $('file').addEventListener('change', async e => {
   try {
     status('Lecture du fichier « ' + f.name + ' »…', 0.02);
     const ab = await f.arrayBuffer();
+    let tags = {}; try { tags = readTags(ab); } catch (e) {}
+    showSong(tags, f.name);
     const ctx = getCtx();
     const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
     st.pendingUrl = URL.createObjectURL(f);
@@ -2442,7 +2519,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD19_22DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD20_22DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -2477,7 +2554,7 @@ function stopMic(silent) {
   // l'enregistrement devient un morceau importé : accords, tonalité et partition
   const buf = st.ctx.createBuffer(1, n, m.sr), d = buf.getChannelData(0); let o = 0;
   for (const c of m.chunks) { d.set(c, o); o += c.length; }
-  analyzeBuffer(buf, 'Enregistrement du micro').catch(err => { console.error(err); status("L'enregistrement n'a pas pu être analysé.", null); });
+  showSong(null, null); analyzeBuffer(buf, 'Enregistrement du micro').catch(err => { console.error(err); status("L'enregistrement n'a pas pu être analysé.", null); });
 }
 $('mic').addEventListener('click', async () => {
   if (mic) { stopMic(); return; }
