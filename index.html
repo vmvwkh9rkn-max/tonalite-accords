@@ -138,7 +138,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD20_22DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD21_23DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -227,7 +227,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD20_22DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD21_23DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1888,11 +1888,75 @@ function readTags(ab) {
   }
   return out;
 }
+// Son d'une vidéo MP4/MOV (enregistrement de l'écran, Photos) : seule la piste AAC est lue, par morceaux,
+// puis remise en flux ADTS que Safari sait décoder. La vidéo n'est jamais chargée en mémoire.
+async function mp4Audio(file, onProg) {
+  const rd = async (a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
+  const u32 = (u, p) => ((u[p] << 24) >>> 0) + (u[p + 1] << 16) + (u[p + 2] << 8) + u[p + 3];
+  const typ = (u, p) => String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]);
+  const head = await rd(0, 16); if (typ(head, 4) !== 'ftyp' && typ(head, 4) !== 'moov' && typ(head, 4) !== 'wide' && typ(head, 4) !== 'mdat') return null;
+  // boîte moov (au début ou à la fin du fichier)
+  let p = 0, moov = null;
+  while (p + 8 <= file.size) {
+    const h = await rd(p, p + 16); let sz = u32(h, 0); const t = typ(h, 4), hs = sz === 1 ? 16 : 8;
+    if (sz === 1) sz = u32(h, 8) * 4294967296 + u32(h, 12); if (sz === 0) sz = file.size - p; if (sz < 8) break;
+    if (t === 'moov') { moov = await rd(p, p + sz); break; }
+    p += sz;
+  }
+  if (!moov) return null;
+  const kids = (u, a, b) => { const out = []; let q = a; while (q + 8 <= b) { let sz = u32(u, q); const t = typ(u, q + 4); if (sz === 1) sz = u32(u, q + 8) * 4294967296 + u32(u, q + 12); if (sz === 0) sz = b - q; if (sz < 8) break; out.push({ t, a: q, b: q + sz, h: sz === 1 ? 16 : 8 }); q += sz; } return out; };
+  const find = (u, box, path) => { let cur = [box]; for (const name of path) { const c = cur[0]; if (!c) return null; const off = c.t === 'stsd' ? 16 : c.t === 'meta' ? 12 : c.h; cur = kids(u, c.a + off, c.b).filter(k => k.t === name); } return cur[0] || null; };
+  const root = { t: 'root', a: -8, b: moov.length, h: 8 };
+  const traks = kids(moov, 8, moov.length).filter(k => k.t === 'trak');
+  for (const tr of traks) {
+    const hd = find(moov, tr, ['mdia', 'hdlr']); if (!hd || typ(moov, hd.a + 16) !== 'soun') continue;
+    const stbl = find(moov, tr, ['mdia', 'minf', 'stbl']); if (!stbl) continue;
+    const stsd = kids(moov, stbl.a + 8, stbl.b).find(k => k.t === 'stsd'); if (!stsd) continue;
+    const ent = kids(moov, stsd.a + 16, stsd.b)[0]; if (!ent || ent.t !== 'mp4a') return { error: 'codec', codec: ent && ent.t };
+    // esds : configuration AAC
+    // esds directement dans l'entrée (MP4) ou dans une boîte « wave » (MOV) : recherche de la signature
+    let esds = null; for (let q = ent.a + 8; q + 8 <= ent.b; q++) if (typ(moov, q + 4) === 'esds') { const sz = u32(moov, q); if (sz >= 12 && q + sz <= ent.b) { esds = { a: q, b: q + sz }; break; } }
+    if (!esds) return { error: 'codec', codec: 'mp4a sans esds' };
+    let asc = null; for (let q = esds.a + 12; q < esds.b - 2; q++) if (moov[q] === 0x05) { let l = 0, r = q + 1; for (let i = 0; i < 4; i++) { const c = moov[r++]; l = (l << 7) | (c & 0x7f); if (!(c & 0x80)) break; } asc = moov.subarray(r, r + l); break; }
+    if (!asc || asc.length < 2) return { error: 'codec', codec: 'AAC inconnu' };
+    let ot = asc[0] >> 3, fi = ((asc[0] & 7) << 1) | (asc[1] >> 7), ch = (asc[1] >> 3) & 15;
+    if (ot === 5 || ot === 29) ot = 2; if (ot > 4) ot = 2; if (!ch) ch = 2;
+    if (fi === 15) { const rates = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000]; const sr = (moov[ent.a + 8 + 24] << 8) | moov[ent.a + 8 + 25]; fi = Math.max(0, rates.indexOf(sr)); }
+    // tables : tailles, morceaux, positions
+    const tb = n => kids(moov, stbl.a + 8, stbl.b).find(k => k.t === n);
+    const stsz = tb('stsz'), stsc = tb('stsc'), stco = tb('stco') || tb('co64');
+    if (!stsz || !stsc || !stco) return null;
+    const fixed = u32(moov, stsz.a + 12), ns = u32(moov, stsz.a + 16), sizes = new Uint32Array(ns);
+    for (let i = 0; i < ns; i++) sizes[i] = fixed || u32(moov, stsz.a + 20 + 4 * i);
+    const nc = u32(moov, stco.a + 12), co = new Float64Array(nc), is64 = stco.t === 'co64';
+    for (let i = 0; i < nc; i++) co[i] = is64 ? u32(moov, stco.a + 16 + 8 * i) * 4294967296 + u32(moov, stco.a + 20 + 8 * i) : u32(moov, stco.a + 16 + 4 * i);
+    const ne = u32(moov, stsc.a + 12), sc = [];
+    for (let i = 0; i < ne; i++) sc.push([u32(moov, stsc.a + 16 + 12 * i), u32(moov, stsc.a + 20 + 12 * i)]);
+    // flux ADTS
+    let total = 0; for (const s of sizes) total += s + 7;
+    const out = new Uint8Array(total); let o = 0, si = 0;
+    for (let c = 0; c < nc && si < ns; c++) {
+      let e = 0; while (e + 1 < sc.length && sc[e + 1][0] - 1 <= c) e++;
+      const per = sc[e][1]; let len = 0; for (let k = 0; k < per && si + k < ns; k++) len += sizes[si + k];
+      const data = await rd(co[c], co[c] + len); let q = 0;
+      for (let k = 0; k < per && si < ns; k++, si++) {
+        const L = sizes[si] + 7;
+        out[o] = 0xFF; out[o + 1] = 0xF1; out[o + 2] = ((ot - 1) << 6) | (fi << 2) | (ch >> 2);
+        out[o + 3] = ((ch & 3) << 6) | (L >> 11); out[o + 4] = (L >> 3) & 0xFF; out[o + 5] = ((L & 7) << 5) | 0x1F; out[o + 6] = 0xFC;
+        out.set(data.subarray(q, q + sizes[si]), o + 7); o += L; q += sizes[si];
+      }
+      if (onProg && c % 200 === 0) await onProg(si / ns);
+    }
+    return { adts: out.subarray(0, o) };
+  }
+  return { error: 'nosound' };
+}
 // titre affiché : étiquette du fichier, sinon nom du fichier nettoyé
 function showSong(tags, fname) {
   let t = tags && tags.title, a = tags && tags.artist, src = 'étiquette du fichier';
   if (!t && fname) { t = fname.replace(/\.[a-z0-9]{2,4}$/i, '').replace(/[_]+/g, ' ').replace(/\s*[\[(][^\])]*(officiel|official|lyrics?|paroles|audio|video|vidéo|clip|hd|hq|remaster)[^\])]*[\])]/gi, '').replace(/\s+/g, ' ').trim(); src = 'nom du fichier';
     const m = t.match(/^(.+?)\s+-\s+(.+)$/); if (m) { a = m[1]; t = m[2]; } }
+  if (src === 'nom du fichier' && /^(rpreplay|img|trim|screen ?recording|enregistrement|nouvel enregistrement|new recording|video|vidéo|audio)[\s_\-\d.]*/i.test(t) && !/[a-zà-ÿ]{3,}.*\s.*[a-zà-ÿ]{3,}/i.test(t.replace(/^(rpreplay|img|trim|screen ?recording|enregistrement|nouvel enregistrement|new recording|video|vidéo|audio)/i, ''))) t = '';
   if (!t) { $('song').classList.add('hide'); return; }
   $('song').classList.remove('hide');
   $('songT').textContent = t; $('songA').textContent = a || '';
@@ -1927,16 +1991,25 @@ $('file').addEventListener('change', async e => {
   stopMic(true); stopPlay(); st.pos = 0;
   try {
     status('Lecture du fichier « ' + f.name + ' »…', 0.02);
-    const ab = await f.arrayBuffer();
-    let tags = {}; try { tags = readTags(ab); } catch (e) {}
+    let ab = null, tags = {}, url = null;
+    // vidéo (enregistrement de l'écran, Photos) : on ne lit que la piste du son, sans charger l'image
+    const isVid = /^video\//.test(f.type) || /\.(mp4|mov|m4v|3gp)$/i.test(f.name) || f.size > 80e6;
+    if (isVid) {
+      status('Extraction du son de la vidéo…', 0.03);
+      let r = null; try { r = await mp4Audio(f, q => new Promise(res => { status('Extraction du son de la vidéo… ' + Math.round(q * 100) + ' %', 0.03); setTimeout(res, 0); })); } catch (err) { console.error(err); }
+      if (r && r.error === 'nosound') { status('Cette vidéo ne contient pas de son. Pour un enregistrement de l\u2019écran, vérifiez que le son de l\u2019iPhone n\u2019est pas coupé et que le volume est monté pendant l\u2019enregistrement.', null); e.target.value = ''; return; }
+      if (r && r.adts) { const bl = new Blob([r.adts], { type: 'audio/aac' }); ab = await bl.arrayBuffer(); url = URL.createObjectURL(bl); }
+    }
+    if (!ab) { ab = await f.arrayBuffer(); try { tags = readTags(ab); } catch (e) {} }
     showSong(tags, f.name);
+    status('Décodage du son…', 0.05);
     const ctx = getCtx();
     const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-    st.pendingUrl = URL.createObjectURL(f);
+    st.pendingUrl = url || URL.createObjectURL(f);
     await analyzeBuffer(buf, f.name);
   } catch (err) {
     console.error(err);
-    status("Ce fichier n'a pas pu être lu. Essayez un MP3, un M4A ou un enregistrement du Dictaphone.", null);
+    status("Ce fichier n'a pas pu être lu (" + (err && (err.name || err.message) || 'erreur') + "). Essayez un MP3, un M4A, une vidéo de l'enregistrement de l'écran ou un enregistrement du Dictaphone.", null);
   }
   e.target.value = '';
 });
@@ -2519,7 +2592,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD20_22DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD21_23DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
