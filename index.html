@@ -73,6 +73,7 @@ h2{font-size:22px;margin:0 0 12px;line-height:1.2}
 .row .p{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
 .grid{display:flex;flex-wrap:wrap;gap:6px}
 .song{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}.song .st{font-family:Sora,sans-serif;font-weight:800;font-size:24px;line-height:1.15}.song .sa{font-size:18px;color:var(--acc);font-weight:600;margin-top:2px}
+.imphelp{margin:10px 0 0;max-width:46em;color:#e8e4ff!important;opacity:.95}.imphelp b{color:#fff}
 .meterbox{margin-top:8px;font-weight:700;font-size:17px}
 .meterbox small{font-weight:400;color:var(--soft);font-size:13px}
 .bgrid{display:grid;grid-template-columns:auto repeat(4,1fr);gap:0;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
@@ -138,7 +139,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD21_23DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD22_23DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -146,6 +147,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
    <input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.aac,.mp4,.mov">
    <button class="btn alt" id="mic" type="button">Écouter au micro</button>
   </div>
+  <p class="small imphelp"><b>Vidéo YouTube sur l'iPhone :</b> faites un enregistrement de l'écran pendant que la vidéo joue. Ensuite, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel ». Choisissez la vidéo : l'analyse démarre.</p>
   <div class="stage">
    <div class="now"><span class="big" id="nowName">–</span><span class="deg" id="nowDeg"></span><span class="fr" id="nowFr">Aucun morceau chargé</span><span class="nx" id="nowNext"></span></div>
    <svg class="kb" id="kb" viewBox="0 0 700 170" role="img" aria-label="Clavier de piano montrant l'accord en cours"></svg>
@@ -227,7 +229,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD21_23DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD22_23DECE26</div>
   <h2>Partition piano</h2>
   <p class="small">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -297,7 +299,7 @@ details ol,details ul{padding-left:1.3em;margin:8px 0}
   <details open>
    <summary>Comment l'utiliser sur iPhone</summary>
    <ol>
-    <li>Une chanson ou une vidéo de l'iPhone (YouTube, Spotify, Deezer…) : ouvrez le Centre de contrôle, touchez « Enregistrement de l'écran », lancez le morceau dans son app pendant 30 secondes ou plus, puis arrêtez l'enregistrement. Dans l'appli, touchez « Importer un morceau » et choisissez la vidéo dans la Photothèque</li>
+    <li>Une chanson ou une vidéo de l'iPhone (YouTube, Spotify, Deezer…) : ouvrez le Centre de contrôle, touchez « Enregistrement de l'écran », lancez le morceau dans son app pendant 30 secondes ou plus, puis arrêtez l'enregistrement. Dans l'appli, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel » (sinon l'iPhone convertit la vidéo et le sélecteur peut rester bloqué), et choisissez la vidéo</li>
     <li>Un fichier de l'iPhone (MP3, M4A, vidéo) : « Importer un morceau » puis Fichiers</li>
     <li>Un disque, une radio ou un musicien autour de vous : touchez « Écouter au micro » et posez l'iPhone près de la source. Si le micro est refusé, enregistrez avec l'app Dictaphone, puis « Partager », « Enregistrer dans Fichiers » et importez cet enregistrement</li>
     <li>Pour avoir l'appli comme une icône : dans Safari, bouton Partager puis « Sur l'écran d'accueil »</li>
@@ -2592,7 +2594,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD21_23DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD22_23DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
