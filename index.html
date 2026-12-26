@@ -196,6 +196,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 .lib li button.warn,.btn.del.warn{background:#d32f2f;border-color:#d32f2f;color:#fff}
 .lib li button.del,.btn.del{border-color:#ff8a80;color:#ffd0cc}
 .lib li input{font:600 16px Inter,sans-serif;min-height:40px;border-radius:10px;border:0;padding:0 10px;width:100%}
+.xfer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}.xfer button,.xfer label{border:1.5px solid #ffffff55;background:#ffffff1f;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center}.xfer .go{background:var(--acc);border-color:var(--acc)}.xfer input{position:absolute;width:1px;height:1px;opacity:0}.xfer .xmsg{flex-basis:100%;margin:2px 0 0}
 .lib p{color:#d9d1f5;font-size:13px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -204,7 +205,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. Vos morceaux gardés et leurs titres sont conservés. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD37_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD38_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="small imphelp help" id="imphelp">
@@ -219,6 +220,12 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
   </div>
   <div id="lib" class="lib hide">
    <h2>Mes morceaux</h2>
+   <div class="xfer">
+    <button type="button" id="xOut">⇪ Copier tous mes morceaux</button>
+    <button type="button" id="xSave" class="go hide">Enregistrer la copie</button>
+    <label for="xIn">⇩ Récupérer des morceaux</label><input id="xIn" type="file">
+    <p class="xmsg" id="xMsg">Pour passer vos morceaux de Safari à l'icône de l'écran d'accueil (ou d'un appareil à l'autre) : « Copier tous mes morceaux », enregistrez le fichier dans Fichiers, puis dans l'autre appli « Récupérer des morceaux » et choisissez ce fichier.</p>
+   </div>
    <ul id="libL"></ul>
    <p>Pour supprimer un morceau : touchez « 🗑 Supprimer » sur sa ligne, puis touchez encore le bouton devenu rouge. Le morceau ouvert se supprime aussi par « 🗑 Supprimer de Mes morceaux » sous le clavier.</p>
    <p>Les morceaux sont gardés sur cet appareil, dans l'appli. Ceux de l'icône de l'écran d'accueil ne se voient pas dans Safari et inversement. La mise à jour de l'appli (« Mettre à jour ») les conserve. Ils disparaissent si vous supprimez l'icône de l'écran d'accueil ou si vous effacez les données de Safari : pour un morceau important, touchez aussi « Enregistrer dans Fichiers ».</p>
@@ -345,7 +352,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD37_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD38_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -3066,7 +3073,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD37_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD38_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -3196,6 +3203,60 @@ $('libL').addEventListener('click', async e => {
 });
 $('libB').addEventListener('click', () => { const h = $('lib').classList.toggle('hide'); $('libB').classList.toggle('on', !h); $('libB').setAttribute('aria-expanded', String(!h)); if (!h) libList(); });
 libList();
+// ---------- Copier / récupérer tous les morceaux (un seul fichier .tona : « TONA », longueur, liste JSON, puis les sons) ----------
+let xBlob = null, xName = '';
+const plur = (n, s) => n > 1 ? s : '';
+$('xOut').addEventListener('click', async () => {
+  try {
+    const all = (await libAll()).sort((a, b) => a.date - b.date);
+    if (!all.length) { $('xMsg').textContent = 'Aucun morceau à copier.'; return; }
+    $('xMsg').textContent = 'Préparation de la copie…';
+    const parts = [], list = []; let off = 0;
+    for (const it of all) {
+      const snd = await dbDo(['sons'], 'readonly', t => t.objectStore('sons').get(it.id)); if (!snd || !snd.data) continue;
+      const len = snd.data.byteLength; list.push({ ...it, type: snd.type || it.type, off, len }); parts.push(new Blob([snd.data])); off += len;
+    }
+    const js = new TextEncoder().encode(JSON.stringify({ v: 1, items: list })), head = new ArrayBuffer(8), dv = new DataView(head);
+    'TONA'.split('').forEach((c, i) => dv.setUint8(i, c.charCodeAt(0))); dv.setUint32(4, js.length, true);
+    xBlob = new Blob([head, js, ...parts], { type: 'application/octet-stream' });
+    const d = new Date(); xName = 'Mes_morceaux_Tonalite_' + d.getDate() + '-' + (d.getMonth() + 1) + '-' + d.getFullYear() + '_' + list.length + '.tona';
+    $('xSave').classList.remove('hide');
+    $('xMsg').textContent = list.length + ' morceau' + plur(list.length, 'x') + ' prêt' + plur(list.length, 's') + ' (' + Math.max(1, Math.round(xBlob.size / 1e6)) + '\u00a0Mo). Touchez «\u00a0Enregistrer la copie\u00a0», puis «\u00a0Enregistrer dans Fichiers\u00a0».';
+  } catch (e) { console.error(e); $('xMsg').textContent = 'La copie n\u2019a pas pu être préparée (' + (e.message || e.name) + ').'; }
+});
+$('xSave').addEventListener('click', async () => {
+  if (!xBlob) return;
+  const f = new File([xBlob], xName, { type: 'application/octet-stream' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: xName });
+      $('xMsg').textContent = 'Copie enregistrée. Dans l\u2019autre appli, ouvrez «\u00a0Mes morceaux\u00a0», touchez «\u00a0Récupérer des morceaux\u00a0» et choisissez «\u00a0' + xName + '\u00a0».'; return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = xName; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  $('xMsg').textContent = 'Copie téléchargée («\u00a0' + xName + '\u00a0»). Dans l\u2019autre appli, touchez «\u00a0Récupérer des morceaux\u00a0» et choisissez ce fichier.';
+});
+$('xIn').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const dv = new DataView(await f.slice(0, 8).arrayBuffer());
+    if (f.size < 8 || String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3)) !== 'TONA') { $('xMsg').textContent = 'Ce fichier n\u2019est pas une copie de «\u00a0Mes morceaux\u00a0». Choisissez le fichier qui finit par .tona.'; return; }
+    const n = dv.getUint32(4, true), meta = JSON.parse(new TextDecoder().decode(await f.slice(8, 8 + n).arrayBuffer())), base = 8 + n;
+    const have = await libAll(), seen = new Set(have.map(x => x.id)), sig = new Set(have.map(x => x.name + '|' + Math.round(x.dur || 0)));
+    let added = 0, skipped = 0;
+    for (const it of meta.items) {
+      if (seen.has(it.id) || sig.has(it.name + '|' + Math.round(it.dur || 0))) { skipped++; continue; }
+      $('xMsg').textContent = 'Récupération… ' + (added + skipped + 1) + ' / ' + meta.items.length;
+      const data = await f.slice(base + it.off, base + it.off + it.len).arrayBuffer();
+      const info = { ...it }; delete info.off; delete info.len;
+      await dbDo(['infos', 'sons'], 'readwrite', t => { t.objectStore('sons').put({ id: it.id, data, type: it.type }); t.objectStore('infos').put(info); });
+      added++;
+    }
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (er) {}
+    libList();
+    $('xMsg').textContent = added + ' morceau' + plur(added, 'x') + ' récupéré' + plur(added, 's') + (skipped ? ' · ' + skipped + ' déjà présent' + plur(skipped, 's') + ', non copié' + plur(skipped, 's') + ' en double' : '') + '.';
+  } catch (er) { console.error(er); $('xMsg').textContent = 'La récupération n\u2019a pas abouti (' + (er.message || er.name) + '). S\u2019il y a beaucoup de morceaux, libérez de la place sur l\u2019appareil.'; }
+});
 
 // ---------- Micro ----------
 let mic = null;
