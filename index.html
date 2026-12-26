@@ -155,6 +155,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 .roll .rl{align-self:center;font-size:13px;color:#b9aee0;flex:0 0 auto}
 .mini{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .mini .btn{min-height:44px;font-size:15px;padding:0 12px}@media(max-width:480px){.mini .btn{font-size:14px;padding:0 10px}}
+.hands{display:grid;grid-template-columns:30% 1fr;gap:4px;margin:0 0 4px;font-size:14px;line-height:1.2}.hands span{border-radius:8px;padding:5px 8px;background:#ffffff14;color:#fff}.hands span:first-child{background:#2a6fdb40;color:#cfe0ff}.hands b{font-family:Sora,Inter,sans-serif}.hands small{color:#d9d1f5;font-size:12px;display:inline-block}
 .vol{display:inline-flex;align-items:center;gap:4px;background:#ffffff14;border-radius:12px;padding:3px 3px 3px 10px;color:#d9d1f5;font-size:14px}
 .vol button{border:0;background:none;color:#fff;font:600 14px Inter,sans-serif;min-height:38px;padding:0 10px;border-radius:9px;cursor:pointer}.vol button.on{background:#fff;color:var(--band)}
 .lvl{height:12px;background:#ffffff22;border-radius:6px;overflow:hidden;margin:10px 4px 0;position:relative}.lvl b{display:block;height:100%;width:0;background:linear-gradient(90deg,#2E7D32,#7ee08a 60%,#ffa726 85%,#d32f2f);transition:width .15s}.lvlt{font-size:13px;color:#d9d1f5;margin:4px 4px 0}
@@ -177,7 +178,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD25_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD26_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -190,7 +191,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
   <div class="small imphelp help" id="imphelp">
    <p style="margin:0 0 6px"><b>Vidéo YouTube sur l'iPhone :</b> faites un enregistrement de l'écran pendant que la vidéo joue. Ensuite, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel ». Choisissez la vidéo : l'analyse démarre.</p>
    <p style="margin:0 0 6px"><b>Morceau entier au micro :</b> la barre de niveau sous le clavier montre si le son arrive assez fort (vert, idéalement jusqu'à l'orange). L'enregistrement est amplifié tout seul avant l'analyse. Touchez « Écouter au micro » au début du morceau et « Arrêter l'écoute » à la fin (jusqu'à 12 minutes). L'appli analyse tout l'enregistrement et le garde dans « Mes morceaux ».</p>
-   <p style="margin:0"><b>Jouer avec le morceau :</b> touchez « Lecture » sous le clavier. Les accords défilent : l'accord joué est en blanc, les suivants à sa droite et des points orange annoncent sur le clavier les notes du prochain accord. « Volume » sous le clavier amplifie le son : « auto » le monte au plus fort sans saturer, « ×2 » et « ×4 » le multiplient. Le clavier reste en haut de l'écran pendant l'écoute (bouton « 📌 Clavier fixé en haut »). Pour un morceau importé, « ☆ Garder le morceau » le range dans « Mes morceaux ».</p>
+   <p style="margin:0"><b>Jouer avec le morceau :</b> le clavier montre la main gauche (la basse, à gauche du trait orange) et la main droite (l'accord, à droite), avec le renversement qui demande le moins de déplacement d'un accord au suivant. Touchez « Lecture » sous le clavier. Les accords défilent : l'accord joué est en blanc, les suivants à sa droite et des points orange annoncent sur le clavier les notes du prochain accord. « Volume » sous le clavier amplifie le son : « auto » le monte au plus fort sans saturer, « ×2 » et « ×4 » le multiplient. Le clavier reste en haut de l'écran pendant l'écoute (bouton « 📌 Clavier fixé en haut »). Pour un morceau importé, « ☆ Garder le morceau » le range dans « Mes morceaux ».</p>
   </div>
   <div id="lib" class="lib hide">
    <h2>Mes morceaux</h2>
@@ -204,6 +205,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
  <div class="wrap">
   <div class="stage">
    <div class="now"><span class="big" id="nowName">–</span><span class="deg" id="nowDeg"></span><span class="fr" id="nowFr">Aucun morceau chargé</span><span class="nx" id="nowNext"></span></div>
+   <div class="hands" id="hands"><span id="handL">Main gauche : basse</span><span id="handR">Main droite : accord</span></div>
    <svg class="kb" id="kb" viewBox="0 0 700 170" role="img" aria-label="Clavier de piano montrant l'accord en cours"></svg>
    <div class="kline" id="kline">Tonalité : importez un morceau ou écoutez au micro</div>
    <div id="lvlBox" class="hide"><div class="lvl"><b id="lvl"></b></div><div class="lvlt" id="lvlt">Niveau du micro</div></div>
@@ -295,7 +297,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD25_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD26_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1402,7 +1404,7 @@ const Partition = (() => {
     const barTimes = []; for (let b = 0; b <= nBars; b++) barTimes.push(bb[Math.min(bb.length - 1, b * meter)]);
     return { abc: lines.join('\n'), bpm: realBpm, meter: mUsed, cratio: cr, nSung, nBars, barTimes, nNotes: notes.length, style: AC ? AC.style : null, meta: AC ? [R.meta, MDc.meta, L.meta] : [R.meta, L.meta], perLine: per };
   }
-  return { build, estimateTempo, onsetEnvelope, keyInfo, syllabesMot, syllabes };
+  return { build, estimateTempo, onsetEnvelope, keyInfo, syllabesMot, syllabes, mdVoicing, bassNotes };
 })();
 
 
@@ -1831,31 +1833,53 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 // ---------- Clavier ----------
 const WHITE = [0, 2, 4, 5, 7, 9, 11], BLK = { 1: 0, 3: 1, 6: 3, 8: 4, 10: 5 };
+// clavier de C2 à E5 : main gauche = basse (E2 à D♯3), main droite = accord de 3 sons (G3 à D5) enchaîné au plus près
+const KB0 = 40, KB1 = 76;
+function vxOf(seg) {
+  if (!seg || seg.root < 0) return null;
+  if (st.vxMap && st.vxMap.has(seg)) return st.vxMap.get(seg);
+  const v = { md: Partition.mdVoicing(seg, st.lastMd), b: Partition.bassNotes(seg).r }; st.lastMd = v.md; return v;
+}
+function buildVx() { // enchaînement de tout le morceau, dans l'ordre
+  st.vxMap = new Map(); let prev = null;
+  for (const sg of st.segs) if (sg.root >= 0) { const md = Partition.mdVoicing(sg, prev); prev = md; st.vxMap.set(sg, { md, b: Partition.bassNotes(sg).r }); }
+}
+const INV = ['état fondamental', '1er renversement', '2e renversement', '3e renversement'];
 function drawKb(chord, key, nxt) {
-  const W = 50, H = 160, out = [];
-  const on = {};
-  if (chord && chord.root >= 0) {
-    const iv = Core.TYPES[chord.type].iv, role = ['root', 'third', 'fifth', 'sev'];
-    let base = chord.root;
-    iv.forEach((d, j) => { let n = base + d; if (n > 23) n -= 12; on[n] = role[j]; });
-  }
+  const W = 36, H = 185, T = 4, out = [], on = {}, soon = {};
   const flats = key ? Core.useFlats(key.tonic, key.mode) : false;
-  const col = r => `var(--${r})`;
-  const soon = {};
-  if (nxt && nxt.root >= 0) Core.TYPES[nxt.type].iv.forEach(d => { let n = nxt.root + d; if (n > 23) n -= 12; soon[n] = 1; });
-  for (let o = 0; o < 2; o++) WHITE.forEach((pc, i) => {
-    const n = o * 12 + pc, x = (o * 7 + i) * W, r = on[n];
-    out.push(`<rect x="${x + 1}" y="2" width="${W - 2}" height="${H}" rx="6" fill="${r ? col(r) : '#fbfaff'}" stroke="#2b1d52" stroke-width="1.5"/>`);
-    out.push(`<text x="${x + W / 2}" y="${H - 12}" text-anchor="middle" font-size="16" font-family="Inter" font-weight="600" fill="${r ? '#fff' : '#9a93b5'}">${Core.noteName(pc, flats)}</text>`);
-    if (soon[n]) out.push(`<circle cx="${x + W / 2}" cy="${H - 44}" r="9" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
-  });
-  for (let o = 0; o < 2; o++) for (const pc in BLK) {
-    const n = o * 12 + +pc, x = (o * 7 + BLK[pc]) * W + W * 0.68, r = on[n];
-    out.push(`<rect x="${x}" y="2" width="${W * 0.64}" height="${H * 0.6}" rx="4" fill="${r ? col(r) : '#1b1430'}" stroke="#2b1d52"/>`);
-    if (r) out.push(`<text x="${x + W * 0.32}" y="${H * 0.6 - 10}" text-anchor="middle" font-size="12" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(+pc, flats)}</text>`);
-    if (soon[n]) out.push(`<circle cx="${x + W * 0.32}" cy="${H * 0.6 - 34}" r="8" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
+  const roleOf = (sg, m) => { const iv = Core.TYPES[sg.type].iv, d = ((m - sg.root) % 12 + 12) % 12, j = iv.indexOf(d); return ['root', 'third', 'fifth', 'sev'][j] || 'fifth'; };
+  let v = null, info = '';
+  if (chord && chord.root >= 0) {
+    v = vxOf(chord); v.md.forEach(m => on[m] = roleOf(chord, m)); on[v.b] = 'root';
+    const d = ((v.md[0] - chord.root) % 12 + 12) % 12, iv = Core.TYPES[chord.type].iv, inv = Math.max(0, iv.indexOf(d));
+    info = v.md.map(m => Core.noteName(m % 12, flats)).join(' ') + ' · ' + INV[inv];
   }
-  $('kb').innerHTML = out.join('');
+  const vn = nxt && nxt.root >= 0 ? vxOf(nxt) : null;
+  if (vn) { vn.md.forEach(m => soon[m] = 1); soon[vn.b] = 1; }
+  const col = r => `var(--${r})`, whites = [];
+  for (let m = KB0; m <= KB1; m++) if (WHITE.includes(m % 12)) whites.push(m);
+  const xw = {}; whites.forEach((m, i) => xw[m] = i * W);
+  const wTot = whites.length * W, split = xw[53]; // séparation entre F3 et les notes de la main droite
+  $('hands').style.gridTemplateColumns = (split / wTot * 100).toFixed(2) + '% 1fr';
+  $('handL').innerHTML = 'Main gauche' + (v ? ' : <b>' + esc(Core.noteName(v.b % 12, flats)) + '</b>' : ' : basse');
+  $('handR').innerHTML = 'Main droite' + (info ? ' : <b>' + esc(info.split(' · ')[0]) + '</b> <small>' + esc(info.split(' · ')[1]) + '</small>' : ' : accord');
+  whites.forEach(m => {
+    const x = xw[m], r = on[m];
+    out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${r ? col(r) : '#fbfaff'}" stroke="#2b1d52" stroke-width="1.3"/>`);
+    if (r) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="19" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(m % 12, flats)}</text>`);
+    else if (m % 12 === 0) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="13" font-family="Inter" font-weight="600" fill="#9a93b5">C${Math.floor(m / 12) - 1}</text>`);
+    if (soon[m]) out.push(`<circle cx="${x + W / 2}" cy="${T + H - 40}" r="7" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
+  });
+  for (let m = KB0; m <= KB1; m++) {
+    const pc = m % 12; if (!(pc in BLK)) continue;
+    const x = xw[m - 1] + W * 0.66, r = on[m], bw = W * 0.66, bh = H * 0.6;
+    out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${r ? col(r) : '#1b1430'}" stroke="#2b1d52"/>`);
+    if (r) out.push(`<text x="${x + bw / 2}" y="${T + bh - 8}" text-anchor="middle" font-size="14" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(pc, flats)}</text>`);
+    if (soon[m]) out.push(`<circle cx="${x + bw / 2}" cy="${T + bh - 28}" r="6" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
+  }
+  out.push(`<line x1="${split}" y1="${T - 2}" x2="${split}" y2="${T + H + 4}" stroke="#ffa726" stroke-width="2" stroke-dasharray="4 4"/>`);
+  const kb = $('kb'); kb.setAttribute('viewBox', `0 0 ${wTot} ${T + H + 6}`); kb.innerHTML = out.join('');
 }
 drawKb(null);
 
@@ -2128,6 +2152,7 @@ function chordNotes(sg, k) {
   return spellChord(sg, k).notes.map((t, j) => `<i class="${j === 1 ? 'n3' : j === 3 ? 'n7' : ''}">${esc(t)}</i>`).join(' ');
 }
 function render() {
+  buildVx();
   const k = st.key, kn = Core.keyName(k), info = st.keyInfo;
   ['res', 'g8', 'play', 'bars', 'opt', 'stats', 'seq', 'part'].forEach(id => $(id).classList.remove('hide'));
   $('keyName').textContent = kn.lettre;
@@ -2169,6 +2194,11 @@ function setKline(lk) {
 }
 // ---------- Accords qui défilent sous le clavier ----------
 const realSegs = () => st.segs.map((s, i) => ({ s, i })).filter(o => o.s.root >= 0 && o.s.end - o.s.start >= 0.3);
+function voicedNotes(sg, k) { // notes de la main droite dans l'ordre joué, puis la basse
+  const v = vxOf(sg), fl = k ? Core.useFlats(k.tonic, k.mode) : false, iv = Core.TYPES[sg.type].iv;
+  const cl = m => { const j = iv.indexOf(((m - sg.root) % 12 + 12) % 12); return j === 1 ? 'n3' : j === 3 ? 'n7' : ''; };
+  return v.md.map(m => `<i class="${cl(m)}">${esc(Core.noteName(m % 12, fl))}</i>`).join(' ') + ' <i>/ ' + esc(Core.noteName(v.b % 12, fl)) + '</i>';
+}
 function renderRoll(i, t) {
   const R = realSegs(); if (!R.length) { $('roll').classList.add('hide'); return; }
   $('roll').classList.remove('hide');
@@ -2179,7 +2209,7 @@ function renderRoll(i, t) {
   $('roll').innerHTML = list.map((o, j) => {
     const p = from + j, cls = p === cur ? 'cur' : p < (cur >= 0 ? cur : c) ? 'past' : '';
     const nm = spellChord(o.s, k).name;
-    return `<button type="button" class="${cls}" data-t="${o.s.start.toFixed(2)}"><b>${esc(nm)}</b><em>${esc(Core.degree(o.s, k))}</em><small>${chordNotes(o.s, k)}</small>${cls === 'cur' ? '<u id="rollp"></u>' : ''}</button>`;
+    return `<button type="button" class="${cls}" data-t="${o.s.start.toFixed(2)}"><b>${esc(nm)}</b><em>${esc(Core.degree(o.s, k))}</em><small>${voicedNotes(o.s, k)}</small>${cls === 'cur' ? '<u id="rollp"></u>' : ''}</button>`;
   }).join('');
   st.rollCur = cur >= 0 ? R[cur].s : null;
 }
@@ -2413,7 +2443,7 @@ function follow(t) {
   renderRoll(i, t);
   showNow(sg, nx0, soon);
   st.key = st.keyInfo.best;
-  const lk = kk && kk.id !== st.key.id ? kk : null;
+  const lk = kk && (kk.tonic !== st.key.tonic || kk.mode !== st.key.mode) ? kk : null;
   if (lk !== st.kLoc) { st.kLoc = lk; setKline(lk); }
   document.querySelectorAll('.chip.cur').forEach(c => c.classList.remove('cur'));
   const c = document.querySelector(`.chip[data-i="${i}"]`);
@@ -2744,7 +2774,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD25_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD26_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -2911,7 +2941,7 @@ $('mic').addEventListener('click', async () => {
       if (recN >= maxN) setTimeout(() => stopMic(), 0);
     };
     const mute = ctx.createGain(); mute.gain.value = 0; srcNode.connect(rec); rec.connect(mute); mute.connect(ctx.destination);
-    mic = { stream, srcNode, rec, chunks, sr: rsr, timer: 0 }; st.micOn = true;
+    mic = { stream, srcNode, rec, chunks, sr: rsr, timer: 0 }; st.micOn = true; st.vxMap = null; st.lastMd = null;
     $('mic').classList.add('on'); $('mic').textContent = 'Arrêter l\u2019écoute';
     const recMsg = () => status('Enregistrement en cours : ' + fmt(recN / rsr) + ' (12\u00a0minutes au plus). Touchez «\u00a0Arrêter l\u2019écoute\u00a0» à la fin du morceau : tout l\u2019enregistrement est analysé puis gardé dans «\u00a0Mes morceaux\u00a0».', null);
     recMsg();
