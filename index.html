@@ -203,7 +203,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD33_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD34_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="small imphelp help" id="imphelp">
@@ -260,7 +260,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
     <div class="ttl hide" id="ttlBox"><label for="ttlIn">Titre</label><input id="ttlIn" type="text" placeholder="Titre du morceau" enterkeyhint="done"><button class="btn main" id="ttlOk" type="button">Enregistrer le titre</button><small id="ttlMsg"></small></div>
     <button class="btn alt del hide" id="unkeep" type="button">🗑 Supprimer de Mes morceaux</button>
    </div>
-   <div class="legend"><span><i style="background:var(--root)"></i>Fondamentale</span><span><i style="background:var(--third)"></i>Tierce</span><span><i style="background:var(--fifth)"></i>Quinte</span><span><i style="background:var(--sev)"></i>Septième</span><span><i style="background:#ffd9a8;border:2px solid #ffa726"></i>Prochain accord</span></div>
+   <div class="legend"><span><i style="background:var(--root)"></i>Fondamentale</span><span><i style="background:var(--third)"></i>Tierce</span><span><i style="background:var(--fifth)"></i>Quinte</span><span><i style="background:var(--sev)"></i>Septième</span><span><i style="background:#2a6fdb40;border-radius:50%;box-shadow:inset 0 0 0 3px #ffa726"></i>Prochain accord : point orange et couleur pâle</span></div>
   </div>
   <div class="status" id="status" aria-live="polite"></div>
   <div class="bar" id="bar"><b></b></div>
@@ -339,7 +339,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD33_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD34_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1904,7 +1904,7 @@ function drawKb(chord, key, nxt) {
     info = v.md.map(m => Core.noteName(m % 12, flats)).join(' ') + ' · ' + INV[inv];
   }
   const vn = nxt && nxt.root >= 0 ? vxOf(nxt) : null;
-  if (vn) { vn.md.forEach(m => soon[m] = 1); soon[vn.b] = 1; }
+  if (vn) { vn.md.forEach(m => soon[m] = roleOf(nxt, m)); soon[vn.b] = 'root'; }
   const col = r => `var(--${r})`, whites = [];
   for (let m = KB0; m <= KB1; m++) if (WHITE.includes(m % 12)) whites.push(m);
   const xw = {}; whites.forEach((m, i) => xw[m] = i * W);
@@ -1914,17 +1914,19 @@ function drawKb(chord, key, nxt) {
   $('handR').innerHTML = 'Main droite' + (info ? ' : <b>' + esc(info.split(' · ')[0]) + '</b> <small>' + esc(info.split(' · ')[1]) + '</small>' : ' : accord');
   whites.forEach(m => {
     const x = xw[m], r = on[m];
-    out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${soon[m] && !r ? '#ffd9a8' : '#fbfaff'}" stroke="#2b1d52" stroke-width="1.3"/>`);
-    if (r) out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${col(r)}" fill-opacity="${pale[m] ? 0.3 : 1}" stroke="#2b1d52" stroke-width="1.3"/>`);
-    if (r) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="19" font-family="Inter" font-weight="700" fill="${pale[m] ? '#5d5873' : '#fff'}">${Core.noteName(m % 12, flats)}</text>`);
+    out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="#fbfaff" stroke="#2b1d52" stroke-width="1.3"/>`);
+    if (soon[m] && !r) out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${col(soon[m])}" fill-opacity="0.22" stroke="#2b1d52" stroke-width="1.3"/>`);
+    if (r) out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${col(r)}" fill-opacity="${pale[m] ? 0.6 : 1}" stroke="#2b1d52" stroke-width="1.3"/>`);
+    if (r) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="19" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(m % 12, flats)}</text>`);
     else if (m % 12 === 0) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="13" font-family="Inter" font-weight="600" fill="#9a93b5">C${Math.floor(m / 12) - 1}</text>`);
     if (soon[m]) out.push(`<circle cx="${x + W / 2}" cy="${T + H - 40}" r="7" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
   });
   for (let m = KB0; m <= KB1; m++) {
     const pc = m % 12; if (!(pc in BLK)) continue;
     const x = xw[m - 1] + W * 0.66, r = on[m], bw = W * 0.66, bh = H * 0.6;
-    out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${soon[m] && !r ? '#a8692a' : '#1b1430'}" stroke="#2b1d52"/>`);
-    if (r) out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${col(r)}" fill-opacity="${pale[m] ? 0.35 : 1}" stroke="#2b1d52"/>`);
+    out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="#1b1430" stroke="#2b1d52"/>`);
+    if (soon[m] && !r) out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${col(soon[m])}" fill-opacity="0.45" stroke="#2b1d52"/>`);
+    if (r) out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${col(r)}" fill-opacity="${pale[m] ? 0.65 : 1}" stroke="#2b1d52"/>`);
     if (r) out.push(`<text x="${x + bw / 2}" y="${T + bh - 8}" text-anchor="middle" font-size="14" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(pc, flats)}</text>`);
     if (soon[m]) out.push(`<circle cx="${x + bw / 2}" cy="${T + bh - 28}" r="6" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
   }
@@ -2952,7 +2954,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD33_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD34_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
