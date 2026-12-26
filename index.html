@@ -202,15 +202,15 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 <body>
 <header>
  <div class="wrap">
-  <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD35_26DECE26</div>
+  <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. Vos morceaux gardés et leurs titres sont conservés. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD36_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="small imphelp help" id="imphelp">
    <p style="margin:0 0 6px"><b>Vidéo YouTube sur l'iPhone :</b> faites un enregistrement de l'écran pendant que la vidéo joue. Ensuite, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel ». Choisissez la vidéo : l'analyse démarre.</p>
    <p style="margin:0 0 6px"><b>Morceau entier au micro :</b> la barre de niveau sous le clavier montre si le son arrive assez fort (vert, idéalement jusqu'à l'orange). L'enregistrement est amplifié tout seul avant l'analyse. Touchez « Écouter au micro » au début du morceau et « Arrêter l'écoute » à la fin (jusqu'à 12 minutes). L'appli analyse tout l'enregistrement et le garde dans « Mes morceaux ».</p>
    <p style="margin:0 0 6px"><b>Tempo :</b> « −10 » ralentit l'écoute de 10 temps par minute à chaque toucher, sans changer la hauteur des notes, pour apprendre à son rythme. Le clavier et la grille suivent. « +10 » revient vers le tempo original.</p>
-   <p style="margin:0 0 6px"><b>Changement d'accord :</b> juste avant chaque changement, des flèches rouges montrent les doigts qui se déplacent vers la touche suivante, avec le numéro du doigt (main droite 1 à 5, main gauche 5). « = » en vert marque une note gardée : le doigt reste sur sa touche.</p>
+   <p style="margin:0 0 6px"><b>Changement d'accord :</b> juste avant chaque changement et jusqu'à ce que le nouvel accord sonne, des flèches rouges montrent les doigts qui se déplacent vers la touche suivante, avec le numéro du doigt (main droite 1 à 5, main gauche 5). « = » en vert marque une note gardée : le doigt reste sur sa touche.</p>
    <p style="margin:0 0 6px"><b>Rythme :</b> pendant la lecture, le clavier frappe les notes au rythme choisi (ballade, pompe, arpège ou croches ; « auto » choisit d'après la mesure et le tempo du morceau). Les notes à jouer s'allument, celles de l'accord en attente restent pâles. La grille MG / MD sous le clavier montre le motif temps par temps.</p>
    <p style="margin:0"><b>Jouer avec le morceau :</b> le clavier montre la main gauche (la basse, à gauche du trait orange) et la main droite (l'accord, à droite), avec le renversement qui demande le moins de déplacement d'un accord au suivant. Touchez « Lecture » sous le clavier. Les accords défilent : l'accord joué est en blanc, les suivants à sa droite et des points orange annoncent sur le clavier les notes du prochain accord. « Volume » sous le clavier amplifie le son : « auto » le monte au plus fort sans saturer, « ×2 » et « ×4 » le multiplient. Le clavier reste en haut de l'écran pendant l'écoute (bouton « 📌 Clavier fixé en haut »). Pour un morceau importé, « ☆ Garder le morceau » le range dans « Mes morceaux ».</p>
   </div>
@@ -218,7 +218,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
    <h2>Mes morceaux</h2>
    <ul id="libL"></ul>
    <p>Pour supprimer un morceau : touchez « 🗑 Supprimer » sur sa ligne, puis touchez encore le bouton devenu rouge. Le morceau ouvert se supprime aussi par « 🗑 Supprimer de Mes morceaux » sous le clavier.</p>
-   <p>Les morceaux sont gardés sur cet appareil, dans l'appli. Ceux de l'icône de l'écran d'accueil ne se voient pas dans Safari et inversement. Ils disparaissent si vous effacez les données de Safari : pour un morceau important, touchez aussi « Enregistrer dans Fichiers ».</p>
+   <p>Les morceaux sont gardés sur cet appareil, dans l'appli. Ceux de l'icône de l'écran d'accueil ne se voient pas dans Safari et inversement. La mise à jour de l'appli (« Mettre à jour ») les conserve. Ils disparaissent si vous supprimez l'icône de l'écran d'accueil ou si vous effacez les données de Safari : pour un morceau important, touchez aussi « Enregistrer dans Fichiers ».</p>
   </div>
  </div>
 </header>
@@ -340,7 +340,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD35_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD36_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1881,14 +1881,21 @@ const KB0 = 40, KB1 = 76;
 function vxOf(seg) {
   if (!seg || seg.root < 0) return null;
   if (st.vxMap && st.vxMap.has(seg)) return st.vxMap.get(seg);
-  const v = { md: Partition.mdVoicing(seg, st.lastMd), b: Partition.bassNotes(seg).r }; st.lastMd = v.md; return v;
+  const md = Partition.mdVoicing(seg, st.lastMd), v = { md, f: fingersKeep(md, st.lastMd, st.lastF), b: Partition.bassNotes(seg).r }; st.lastMd = md; st.lastF = v.f; return v;
 }
 function buildVx() { // enchaînement de tout le morceau, dans l'ordre
-  st.vxMap = new Map(); let prev = null;
-  for (const sg of st.segs) if (sg.root >= 0) { const md = Partition.mdVoicing(sg, prev); prev = md; st.vxMap.set(sg, { md, b: Partition.bassNotes(sg).r }); }
+  st.vxMap = new Map(); let prev = null, pf = null;
+  for (const sg of st.segs) if (sg.root >= 0) { const md = Partition.mdVoicing(sg, prev); const f = fingersKeep(md, prev, pf); prev = md; pf = f; st.vxMap.set(sg, { md, f, b: Partition.bassNotes(sg).r }); }
 }
 // doigté main droite d'un accord de 3 sons : 1-2-5 si les deux notes du haut sont à une quarte ou plus, sinon 1-3-5
 function fingersMD(md) { return md[2] - md[1] >= 5 ? [1, 2, 5] : [1, 3, 5]; }
+// une note gardée garde son doigt : on choisit le doigté qui respecte les notes communes avec l'accord précédent
+function fingersKeep(md, prev, pf) {
+  const def = fingersMD(md); if (!prev || !pf) return def;
+  const cands = [def, [1, 3, 5], [1, 2, 5], [1, 2, 4], [1, 3, 4], [2, 3, 5], [1, 2, 3]];
+  const ok = f => md.every((m, i) => { const j = prev.indexOf(m); return j < 0 || pf[j] === f[i]; });
+  return cands.find(ok) || def;
+}
 const INV = ['état fondamental', '1er renversement', '2e renversement', '3e renversement'];
 function drawKb(chord, key, nxt) {
   const W = 36, H = 185, T = 4, out = [], on = {}, soon = {}, pale = {};
@@ -1935,17 +1942,21 @@ function drawKb(chord, key, nxt) {
   }
   out.push(`<line x1="${split}" y1="${T - 2}" x2="${split}" y2="${T + H + 4}" stroke="#ffa726" stroke-width="2" stroke-dasharray="4 4"/>`);
   // préparation du changement : flèche = le doigt se déplace, « = » = le doigt reste sur sa touche ; numéros de doigts
-  if (v && vn) {
+  let fromV = v, toV = vn, showMD = true, showLH = true;
+  if (st.tr && st.tr.to === chord && v) { fromV = vxOf(st.tr.prev); toV = v; showMD = !st.tr.md; showLH = !st.tr.lh; }
+  if (fromV && toV && (showMD || showLH)) {
+    const v = fromV, vn = toV;
     const xc = m => WHITE.includes(m % 12) ? xw[m] + W / 2 : xw[m - 1] + W * 0.66 + W * 0.33;
     const yb = T + H * 0.68;
     const moves = [];
-    const fN = fingersMD(vn.md), fC = fingersMD(v.md);
+    const fN = vn.f || fingersMD(vn.md), fC = v.f || fingersMD(v.md);
     // notes gardées d'abord, puis les autres voix dans l'ordre
     const keepM = vn.md.filter(m => v.md.includes(m));
     const fromLeft = v.md.filter(m => !keepM.includes(m)), toLeft = vn.md.filter(m => !keepM.includes(m));
     keepM.forEach(m => moves.push({ a: m, b: m, f: fN[vn.md.indexOf(m)], same: fC[v.md.indexOf(m)] === fN[vn.md.indexOf(m)] }));
     toLeft.forEach((m, i) => moves.push({ a: fromLeft[i], b: m, f: fN[vn.md.indexOf(m)] }));
     moves.push({ a: v.b, b: vn.b, f: 5, lh: true });
+    for (let q = moves.length - 1; q >= 0; q--) if ((moves[q].lh && !showLH) || (!moves[q].lh && !showMD)) moves.splice(q, 1);
     out.push('<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff5a3c"/></marker></defs>');
     for (const mv of moves) {
       const x1 = xc(mv.a), x2 = xc(mv.b);
@@ -2641,8 +2652,18 @@ function follow(t) {
   const soon = !!(sg && nx0 && nx0.start - t < 1.5);
   if (st.rollCur && $('rollp')) $('rollp').style.width = Math.min(100, (t - st.rollCur.start) / Math.max(0.1, st.rollCur.end - st.rollCur.start) * 100).toFixed(1) + '%';
   const pos = st.acc && st.playing ? accPos(t) : null, ck = pos ? pos.bar + ':' + pos.cell : '';
-  if (i === lastIdx && soon === st.soon && ck === st.ck) return;
+  // flèches gardées après le changement, jusqu'à ce que l'accord sonne (MG à sa 1re basse, MD à sa 1re frappe)
+  if (i !== lastIdx && sg && sg.root >= 0 && st.soon && lastIdx >= 0 && st.segs[lastIdx] && st.segs[lastIdx].root >= 0) st.tr = { prev: st.segs[lastIdx], to: sg, md: false, lh: false, t0: t };
+  else if (i !== lastIdx) st.tr = null;
+  const trK = st.tr ? (st.tr.md ? 1 : 0) + (st.tr.lh ? 2 : 0) + (!st.acc && t - st.tr.t0 > 0.35 ? 4 : 0) : -1;
+  if (i === lastIdx && soon === st.soon && ck === st.ck && trK === st.trK) return;
   st.ck = ck; st.hit = accHit(pos, sg); patShow(pos);
+  if (st.tr) {
+    if (st.hit) { if (st.hit.M && st.hit.M.length) st.tr.md = true; if (st.hit.L != null) st.tr.lh = true; }
+    if (!st.acc && t - st.tr.t0 > 0.35) st.tr.md = st.tr.lh = true;
+    if (st.tr.md && st.tr.lh) st.tr = null;
+  }
+  st.trK = st.tr ? (st.tr.md ? 1 : 0) + (st.tr.lh ? 2 : 0) + (!st.acc && t - st.tr.t0 > 0.35 ? 4 : 0) : -1;
   const same = i === lastIdx; lastIdx = i; st.soon = soon;
   const tl = (st.tl || []).filter(s => s.end - s.start >= 20);
   const kk = tl.length > 1 ? tl.find(x => t >= x.start && t < x.end) : null;
@@ -2982,7 +3003,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD35_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD36_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
