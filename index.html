@@ -163,7 +163,8 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 .lib .nm{flex:1 1 220px;min-width:0}.lib .nm b{display:block;color:#fff;overflow-wrap:anywhere}.lib .nm small{color:#d9d1f5;font-size:13px}
 .lib li button{border:1.5px solid #ffffff55;background:#ffffff1f;color:#fff;border-radius:10px;min-height:40px;padding:0 12px;font:600 14px Inter,sans-serif;cursor:pointer}
 .lib li button.go{background:var(--acc);border-color:var(--acc)}
-.lib li button.warn{background:#d32f2f;border-color:#d32f2f}
+.lib li button.warn,.btn.del.warn{background:#d32f2f;border-color:#d32f2f;color:#fff}
+.lib li button.del,.btn.del{border-color:#ff8a80;color:#ffd0cc}
 .lib li input{font:600 16px Inter,sans-serif;min-height:40px;border-radius:10px;border:0;padding:0 10px;width:100%}
 .lib p{color:#d9d1f5;font-size:13px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -173,7 +174,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD23_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD24_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -191,6 +192,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
   <div id="lib" class="lib hide">
    <h2>Mes morceaux</h2>
    <ul id="libL"></ul>
+   <p>Pour supprimer un morceau : touchez « 🗑 Supprimer » sur sa ligne, puis touchez encore le bouton devenu rouge. Le morceau ouvert se supprime aussi par « 🗑 Supprimer de Mes morceaux » sous le clavier.</p>
    <p>Les morceaux sont gardés sur cet appareil, dans l'appli. Ceux de l'icône de l'écran d'accueil ne se voient pas dans Safari et inversement. Ils disparaissent si vous effacez les données de Safari : pour un morceau important, touchez aussi « Enregistrer dans Fichiers ».</p>
   </div>
  </div>
@@ -207,6 +209,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
     <span class="time" id="time2">0:00 / 0:00</span>
     <button class="btn alt" id="pin" type="button" aria-pressed="true">📌 Clavier fixé en haut</button>
     <button class="btn alt" id="keep" type="button">☆ Garder le morceau</button>
+    <button class="btn alt del hide" id="unkeep" type="button">🗑 Supprimer de Mes morceaux</button>
    </div>
    <div class="legend"><span><i style="background:var(--root)"></i>Fondamentale</span><span><i style="background:var(--third)"></i>Tierce</span><span><i style="background:var(--fifth)"></i>Quinte</span><span><i style="background:var(--sev)"></i>Septième</span><span><i style="background:#ffa726;border-radius:50%"></i>Prochain accord</span></div>
   </div>
@@ -287,7 +290,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD23_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD24_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -2713,7 +2716,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD23_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD24_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -2756,7 +2759,22 @@ async function dbDo(stores, mode, fn) {
 }
 const libAll = () => dbDo(['infos'], 'readonly', t => t.objectStore('infos').getAll());
 async function libUpdate(id, ch) { try { const all = await libAll(), it = all.find(x => x.id === id); if (!it) return; Object.assign(it, ch); await dbDo(['infos'], 'readwrite', t => { t.objectStore('infos').put(it); }); libList(); } catch (e) { console.error(e); } }
+async function libDel(id, name) {
+  try {
+    await dbDo(['infos', 'sons'], 'readwrite', t => { t.objectStore('infos').delete(id); t.objectStore('sons').delete(id); });
+    if (st.libId === id) { st.libId = null; keepBtn(); }
+    status('«\u00a0' + name + '\u00a0» est supprimé de Mes morceaux.', null);
+  } catch (e) { console.error(e); status('La suppression n\u2019a pas abouti (' + (e.message || e.name) + ').', null); }
+  libList();
+}
+$('unkeep').addEventListener('click', async () => {
+  const b = $('unkeep'); if (!st.libId) return;
+  if (!b.classList.contains('warn')) { b.classList.add('warn'); b.textContent = '🗑 Toucher encore pour supprimer'; setTimeout(() => { b.classList.remove('warn'); b.textContent = '🗑 Supprimer de Mes morceaux'; }, 5000); return; }
+  b.classList.remove('warn'); b.textContent = '🗑 Supprimer de Mes morceaux';
+  await libDel(st.libId, $('songT').textContent || st.name || 'Le morceau');
+});
 function keepBtn() {
+  $('unkeep').classList.toggle('hide', !(st.buf && st.libId));
   const b = $('keep'); if (!st.buf) { b.classList.add('hide'); return; }
   b.classList.remove('hide'); b.disabled = !!st.libId;
   b.textContent = st.libId ? '★ Morceau gardé' : '☆ Garder le morceau';
@@ -2779,7 +2797,7 @@ async function libList() {
   try { all = await libAll(); } catch (e) { $('libL').innerHTML = '<li>Le stockage n\u2019est pas accessible dans cette fenêtre : ouvrez l\u2019appli depuis son icône ou depuis Safari.</li>'; return; }
   all.sort((a, b) => b.date - a.date);
   $('libN').textContent = all.length ? ' (' + all.length + ')' : '';
-  $('libL').innerHTML = all.length ? all.map(it => `<li data-id="${esc(it.id)}"><span class="nm"><b>${esc(it.name)}${it.artist ? ' · ' + esc(it.artist) : ''}</b><small>${esc(dateFr(it.date))} · ${fmt(it.dur)}${it.key ? ' · ' + esc(it.key) : ''}${it.meter ? ' · ' + esc(it.meter) : ''}${it.mic ? ' · micro' : ''}</small></span><button type="button" class="go" data-a="open">Ouvrir</button><button type="button" data-a="ren">Renommer</button><button type="button" data-a="dl">Enregistrer dans Fichiers</button><button type="button" data-a="del">Supprimer</button></li>`).join('')
+  $('libL').innerHTML = all.length ? all.map(it => `<li data-id="${esc(it.id)}"><span class="nm"><b>${esc(it.name)}${it.artist ? ' · ' + esc(it.artist) : ''}</b><small>${esc(dateFr(it.date))} · ${fmt(it.dur)}${it.key ? ' · ' + esc(it.key) : ''}${it.meter ? ' · ' + esc(it.meter) : ''}${it.mic ? ' · micro' : ''}</small></span><button type="button" class="go" data-a="open">Ouvrir</button><button type="button" data-a="ren">Renommer</button><button type="button" data-a="dl">Enregistrer dans Fichiers</button><button type="button" class="del" data-a="del">🗑 Supprimer</button></li>`).join('')
     : '<li>Aucun morceau gardé pour l\u2019instant. Les enregistrements du micro sont gardés tout seuls ; pour un morceau importé, touchez «\u00a0☆ Garder le morceau\u00a0» sous le clavier.</li>';
 }
 const extOf = ty => /wav/.test(ty) ? 'wav' : /aac/.test(ty) ? 'aac' : /mp4|m4a/.test(ty) ? 'm4a' : /ogg/.test(ty) ? 'ogg' : 'mp3';
@@ -2789,10 +2807,8 @@ $('libL').addEventListener('click', async e => {
   const all = await libAll(), it = all.find(x => x.id === id); if (!it) return;
   const a = b.dataset.a;
   if (a === 'del') {
-    if (!b.classList.contains('warn')) { b.classList.add('warn'); b.textContent = 'Toucher pour confirmer'; setTimeout(() => { if (b.isConnected) { b.classList.remove('warn'); b.textContent = 'Supprimer'; } }, 4000); return; }
-    await dbDo(['infos', 'sons'], 'readwrite', t => { t.objectStore('infos').delete(id); t.objectStore('sons').delete(id); });
-    if (st.libId === id) { st.libId = null; keepBtn(); }
-    libList(); return;
+    if (!b.classList.contains('warn')) { b.classList.add('warn'); b.textContent = '🗑 Toucher encore pour supprimer'; setTimeout(() => { if (b.isConnected) { b.classList.remove('warn'); b.textContent = '🗑 Supprimer'; } }, 5000); return; }
+    await libDel(id, it.name); return;
   }
   if (a === 'ren') {
     const nm = li.querySelector('.nm');
