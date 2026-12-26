@@ -29,7 +29,7 @@ h1{font-size:20px;line-height:1.15;margin:2px 0 2px;font-weight:700}
 .btn.alt.on{background:#fff;color:var(--band)}
 .btn:focus-visible,.seg button:focus-visible,.chip:focus-visible{outline:3px solid #ffd2c8;outline-offset:2px}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
-.stage{margin-top:16px;background:#ffffff10;border-radius:20px;padding:16px 14px 12px}
+.stage{margin-top:10px;background:#ffffff10;border-radius:20px;padding:16px 14px 12px}
 .now{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 4px 8px}
 .now .big{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1}
 .now .deg{font-size:22px;color:#ffb3a3;font-weight:600}
@@ -142,7 +142,7 @@ body.pin.playing .stagew{position:sticky;top:0;z-index:30;padding:6px 0 8px;box-
 body.pin.playing .pat .info,body.pin.playing #vol,body.pin.playing #keep,body.pin.playing #unkeep,body.pin.playing #ttlBox,body.pin.playing .legend,body.pin.playing .status,body.pin.playing .stagew .bar{display:none!important}
 
 body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
-body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:clamp(30px,9vw,44px)}
+
 .chip,.bar,#score{scroll-margin-top:var(--stk,0px)}
 .kline{margin:10px 4px 0;font-size:16px;color:#efe9ff}.kline b{color:#ffb3a3;font-family:Sora,Inter,sans-serif;font-size:19px}.kline small{color:#b9aee0;font-size:14px}
 .roll{display:flex;gap:8px;margin:10px 0 0;overflow:hidden}
@@ -155,7 +155,11 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 .roll .rl{align-self:center;font-size:13px;color:#b9aee0;flex:0 0 auto}
 .mini{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .mini .btn{min-height:44px;font-size:15px;padding:0 12px}@media(max-width:480px){.mini .btn{font-size:14px;padding:0 10px}}
-.kbw{max-width:760px;margin:0 auto}body.pin.playing .kbw{max-width:560px}
+.kbrow{display:flex;gap:14px;align-items:center}
+.kbrow .now{flex:0 0 150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0;min-width:0}
+.kbrow .now .big{font-size:clamp(30px,6vw,60px)}.kbrow .now .deg{font-size:20px}.kbrow .now .fr{font-size:14px;line-height:1.2}.kbrow .now .nx{margin:6px 0 0;font-size:13px}
+.kbw{flex:1 1 auto;min-width:0;max-width:820px}body.pin.playing .kbw{max-width:620px}
+@media(max-width:600px){.kbrow{gap:8px}.kbrow .now{flex-basis:64px}.kbrow .now .big{font-size:26px}.kbrow .now .deg{font-size:15px}.kbrow .now .fr{font-size:11px}.kbrow .now .nx{font-size:11px}.hands{font-size:12px}.hands small{font-size:10px}}
 .hands{display:grid;grid-template-columns:30% 1fr;gap:4px;margin:0 0 4px;font-size:14px;line-height:1.2}.hands span{border-radius:8px;padding:5px 8px;background:#ffffff14;color:#fff}.hands span:first-child{background:#2a6fdb40;color:#cfe0ff}.hands b{font-family:Sora,Inter,sans-serif}.hands small{color:#d9d1f5;font-size:12px;display:inline-block}
 .ttl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;background:#ffffff14;border-radius:12px;padding:8px 10px}.ttl label{color:#fff;font-weight:600;font-size:15px}.ttl input{flex:1 1 180px;min-width:0;font:600 17px Inter,sans-serif;min-height:44px;border-radius:10px;border:0;padding:0 10px}.ttl.ask{outline:3px solid var(--acc)}.ttl small{flex-basis:100%;color:#ffd2c8;font-size:13px}
 .accsel{flex-wrap:wrap;margin:10px 0 0}body.pin.playing .accsel{margin-top:4px}body.pin.playing .accsel button{min-height:32px}
@@ -189,7 +193,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD29_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD30_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -217,10 +221,12 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 <div class="stagew" id="stagew">
  <div class="wrap">
   <div class="stage">
+   <div class="kbrow">
    <div class="now"><span class="big" id="nowName">–</span><span class="deg" id="nowDeg"></span><span class="fr" id="nowFr">Aucun morceau chargé</span><span class="nx" id="nowNext"></span></div>
    <div class="kbw">
    <div class="hands" id="hands"><span id="handL">Main gauche : basse</span><span id="handR">Main droite : accord</span></div>
    <svg class="kb" id="kb" viewBox="0 0 700 170" role="img" aria-label="Clavier de piano montrant l'accord en cours"></svg>
+   </div>
    </div>
    <div class="kline" id="kline">Tonalité : importez un morceau ou écoutez au micro</div>
    <div class="mini" id="mini">
@@ -318,7 +324,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD29_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD30_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -2929,7 +2935,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD29_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD30_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
