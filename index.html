@@ -156,7 +156,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 .mini{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .mini .btn{min-height:44px;font-size:15px;padding:0 12px}@media(max-width:480px){.mini .btn{font-size:14px;padding:0 10px}}
 .kbrow{display:flex;gap:14px;align-items:center}
-.side{flex:0 0 170px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px}.side .ib{background:#ffffff1f;color:#fff;border:1.5px solid #ffffff55}.side .ib.on{background:#fff;color:var(--band)}body.pin.playing .side{display:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px}.side .ib{background:#ffffff1f;color:#fff;border:1.5px solid #ffffff55}.side .ib.on{background:#fff;color:var(--band)}@media(max-width:600px){body.pin.playing .side{display:none}}
 .side .btn,.side .ib{min-height:38px;font-size:13px;padding:0 10px;border-radius:10px;justify-content:center;margin:0;width:100%}
 .kbw .now{display:flex;flex-direction:column;align-items:center;margin:0 2px 6px;text-align:center}.kbw .now .nl{display:flex;align-items:baseline;gap:16px;line-height:1}.kbw .now .nd{display:flex;gap:10px;align-items:baseline;margin-top:2px}
 .kbw .now .big{font-size:clamp(28px,5vw,44px)}.kbw .now .deg{font-size:20px}.kbw .now .big.nx{font-size:clamp(28px,5vw,44px);color:#b9aee0;font-weight:700;margin:0}.kbw .now .fr{font-size:14px}
@@ -172,6 +172,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 .pat .L{background:#2a6fdb55;font-weight:700}.pat .M{background:#ffffff33;font-weight:700}
 .pat .on{outline:2px solid var(--acc);outline-offset:-1px}.pat .cur{box-shadow:inset 0 -3px 0 var(--acc)}
 .pat .info{grid-column:1/-1;background:none;text-align:left;color:#d9d1f5;font-size:13px;white-space:normal}
+.trsp{background:#2a6fdb33;border:1.5px solid #7aa7ff}.trsp output{min-width:7.5em;text-align:center;color:#fff;font-weight:700}.trsp output small{font-weight:400;color:#d9d1f5}.trsp button:disabled{opacity:.35}
 .tempo{background:#ffa72633;border:1.5px solid #ffa726}.tempo button:disabled{opacity:.35}.tempo output{min-width:6.5em;text-align:center;color:#fff;font-weight:700}.tempo output small{font-weight:400;color:#d9d1f5}
 .pline{display:flex;align-items:center;gap:10px;margin:10px 0 0}
 .pbtn{flex:0 0 auto;border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:36px;padding:0 12px;font:600 14px Inter,sans-serif;cursor:pointer}.pbtn:disabled{opacity:.45;cursor:default}
@@ -203,12 +204,14 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. Vos morceaux gardés et leurs titres sont conservés. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD36_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD37_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="small imphelp help" id="imphelp">
    <p style="margin:0 0 6px"><b>Vidéo YouTube sur l'iPhone :</b> faites un enregistrement de l'écran pendant que la vidéo joue. Ensuite, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel ». Choisissez la vidéo : l'analyse démarre.</p>
    <p style="margin:0 0 6px"><b>Morceau entier au micro :</b> la barre de niveau sous le clavier montre si le son arrive assez fort (vert, idéalement jusqu'à l'orange). L'enregistrement est amplifié tout seul avant l'analyse. Touchez « Écouter au micro » au début du morceau et « Arrêter l'écoute » à la fin (jusqu'à 12 minutes). L'appli analyse tout l'enregistrement et le garde dans « Mes morceaux ».</p>
+   <p style="margin:0 0 6px"><b>⌂ Présentation de base :</b> ce bouton, à gauche du clavier, revient à l'écran de départ (lecture arrêtée, panneaux fermés, tempo et tonalité d'origine) sans effacer le morceau chargé ni Mes morceaux.</p>
+   <p style="margin:0 0 6px"><b>Tonalité de jeu :</b> « −½ ton » et « +½ ton » transposent le morceau (jusqu'à 6 demi-tons) : le son, les accords, le clavier, les doigtés et les grilles changent ensemble, le tempo reste le même. « original » revient à la tonalité du disque.</p>
    <p style="margin:0 0 6px"><b>Tempo :</b> « −10 » ralentit l'écoute de 10 temps par minute à chaque toucher, sans changer la hauteur des notes, pour apprendre à son rythme. Le clavier et la grille suivent. « +10 » revient vers le tempo original.</p>
    <p style="margin:0 0 6px"><b>Changement d'accord :</b> juste avant chaque changement et jusqu'à ce que le nouvel accord sonne, des flèches rouges montrent les doigts qui se déplacent vers la touche suivante, avec le numéro du doigt (main droite 1 à 5, main gauche 5). « = » en vert marque une note gardée : le doigt reste sur sa touche.</p>
    <p style="margin:0 0 6px"><b>Rythme :</b> pendant la lecture, le clavier frappe les notes au rythme choisi (ballade, pompe, arpège ou croches ; « auto » choisit d'après la mesure et le tempo du morceau). Les notes à jouer s'allument, celles de l'accord en attente restent pâles. La grille MG / MD sous le clavier montre le motif temps par temps.</p>
@@ -232,6 +235,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
     <button class="btn alt" id="mic" type="button">Écouter au micro</button>
     <button class="btn alt" id="libB" type="button" aria-expanded="false">Mes morceaux<span id="libN"></span></button>
     <button class="ib" type="button" data-h="imphelp" aria-expanded="false">ⓘ Mode d'emploi</button>
+    <button class="btn alt" id="homeB" type="button">⌂ Présentation de base</button>
    </div>
    <div class="kbw">
    <div class="now"><div class="nl"><span class="big" id="nowName">–</span><span class="big nx" id="nowNext"></span></div><div class="nd"><span class="deg" id="nowDeg"></span><span class="fr" id="nowFr">Aucun morceau chargé</span></div></div>
@@ -250,6 +254,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
    <div class="kline" id="kline">Tonalité : importez un morceau ou écoutez au micro</div>
    <div class="mini" id="mini">
     <span class="vol tempo" id="tempo" role="group" aria-label="Tempo d'écoute">Tempo d'apprentissage<button type="button" id="tdn" aria-label="Tempo plus lent de 10">−10</button><output id="tval">original</output><button type="button" id="tup" aria-label="Tempo plus rapide de 10">+10</button></span>
+    <span class="vol trsp" id="trsp" role="group" aria-label="Tonalité de jeu">Tonalité<button type="button" id="kdn" aria-label="Un demi-ton plus bas">−½ ton</button><output id="kval">original</output><button type="button" id="kup" aria-label="Un demi-ton plus haut">+½ ton</button><button type="button" id="k0">original</button></span>
     <span class="vol" id="vol" role="group" aria-label="Volume d'écoute">Volume<button type="button" data-g="1">normal</button><button type="button" data-g="0">auto</button><button type="button" data-g="2">×2</button><button type="button" data-g="4">×4</button></span>
    </div>
    <div id="accBox" class="hide">
@@ -340,7 +345,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD36_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD37_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -1902,6 +1907,7 @@ function drawKb(chord, key, nxt) {
   const flats = key ? Core.useFlats(key.tonic, key.mode) : false;
   const roleOf = (sg, m) => { const iv = Core.TYPES[sg.type].iv, d = ((m - sg.root) % 12 + 12) % 12, j = iv.indexOf(d); return ['root', 'third', 'fifth', 'sev'][j] || 'fifth'; };
   let v = null, info = '';
+  const nmC = m => { if (!chord || chord.root < 0) return Core.noteName(m % 12, flats); const j = Core.TYPES[chord.type].iv.indexOf(((m - chord.root) % 12 + 12) % 12); return j >= 0 ? spellChord(chord, key).notes[j] : Core.noteName(m % 12, flats); };
   if (chord && chord.root >= 0) {
     v = vxOf(chord); v.md.forEach(m => on[m] = roleOf(chord, m)); on[v.b] = 'root';
     const h = st.hit;
@@ -1911,7 +1917,7 @@ function drawKb(chord, key, nxt) {
       (h.M || []).forEach(m => { if (!on[m]) on[m] = roleOf(chord, m); });
     }
     const d = ((v.md[0] - chord.root) % 12 + 12) % 12, iv = Core.TYPES[chord.type].iv, inv = Math.max(0, iv.indexOf(d));
-    info = v.md.map(m => Core.noteName(m % 12, flats)).join(' ') + ' · ' + INV[inv];
+    info = v.md.map(nmC).join(' ') + ' · ' + INV[inv];
   }
   const vn = nxt && nxt.root >= 0 ? vxOf(nxt) : null;
   if (vn) { vn.md.forEach(m => soon[m] = roleOf(nxt, m)); soon[vn.b] = 'root'; }
@@ -1920,14 +1926,14 @@ function drawKb(chord, key, nxt) {
   const xw = {}; whites.forEach((m, i) => xw[m] = i * W);
   const wTot = whites.length * W, split = xw[53]; // séparation entre F3 et les notes de la main droite
   $('hands').style.gridTemplateColumns = (split / wTot * 100).toFixed(2) + '% 1fr';
-  $('handL').innerHTML = 'Main gauche' + (v ? ' : <b>' + esc(Core.noteName(v.b % 12, flats)) + '</b>' : ' : basse');
+  $('handL').innerHTML = 'Main gauche' + (v ? ' : <b>' + esc(nmC(v.b)) + '</b>' : ' : basse');
   $('handR').innerHTML = 'Main droite' + (info ? ' : <b>' + esc(info.split(' · ')[0]) + '</b> <small>' + esc(info.split(' · ')[1]) + '</small>' : ' : accord');
   whites.forEach(m => {
     const x = xw[m], r = on[m];
     out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="#fbfaff" stroke="#2b1d52" stroke-width="1.3"/>`);
     if (soon[m] && !r) out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${col(soon[m])}" fill-opacity="0.22" stroke="#2b1d52" stroke-width="1.3"/>`);
     if (r) out.push(`<rect x="${x + 1}" y="${T}" width="${W - 2}" height="${H}" rx="5" fill="${col(r)}" fill-opacity="${pale[m] ? 0.6 : 1}" stroke="#2b1d52" stroke-width="1.3"/>`);
-    if (r) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="19" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(m % 12, flats)}</text>`);
+    if (r) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="19" font-family="Inter" font-weight="700" fill="#fff">${nmC(m)}</text>`);
     else if (m % 12 === 0) out.push(`<text x="${x + W / 2}" y="${T + H - 12}" text-anchor="middle" font-size="13" font-family="Inter" font-weight="600" fill="#9a93b5">C${Math.floor(m / 12) - 1}</text>`);
     if (soon[m]) out.push(`<circle cx="${x + W / 2}" cy="${T + H - 40}" r="7" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
   });
@@ -1937,7 +1943,7 @@ function drawKb(chord, key, nxt) {
     out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="#1b1430" stroke="#2b1d52"/>`);
     if (soon[m] && !r) out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${col(soon[m])}" fill-opacity="0.45" stroke="#2b1d52"/>`);
     if (r) out.push(`<rect x="${x}" y="${T}" width="${bw}" height="${bh}" rx="3" fill="${col(r)}" fill-opacity="${pale[m] ? 0.65 : 1}" stroke="#2b1d52"/>`);
-    if (r) out.push(`<text x="${x + bw / 2}" y="${T + bh - 8}" text-anchor="middle" font-size="14" font-family="Inter" font-weight="700" fill="#fff">${Core.noteName(pc, flats)}</text>`);
+    if (r) out.push(`<text x="${x + bw / 2}" y="${T + bh - 8}" text-anchor="middle" font-size="14" font-family="Inter" font-weight="700" fill="#fff">${nmC(m)}</text>`);
     if (soon[m]) out.push(`<circle cx="${x + bw / 2}" cy="${T + bh - 28}" r="6" fill="#ffa726" stroke="#fff" stroke-width="2"/>`);
   }
   out.push(`<line x1="${split}" y1="${T - 2}" x2="${split}" y2="${T + H + 4}" stroke="#ffa726" stroke-width="2" stroke-dasharray="4 4"/>`);
@@ -2152,7 +2158,7 @@ function showSong(tags, fname) {
 }
 async function analyzeBuffer(buf, name) {
   for (const u of [st.baseUrl, st.ampUrl]) if (u) { try { URL.revokeObjectURL(u); } catch (e) {} }
-  st.ampUrl = null;
+  st.ampUrl = null; st.semi = 0; st.ratio = 1; st.sndKey = null; st.semi0Key = null;
   st.srcBlob = st.pendingBlob || wavBlob(buf); st.pendingBlob = null; st.libId = st.pendingLib || null; st.pendingLib = null;
   st.url = st.baseUrl = st.pendingUrl || URL.createObjectURL(st.srcBlob); st.pendingUrl = null; if (st.el) st.el.src = st.url;
   pst.meter = 0; pst.bpm0 = 0; st.rh = null; st.bars = []; st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false; markA = null; $('mark').textContent = 'Partition : début ici';
@@ -2220,6 +2226,13 @@ function compute() {
   const k = Core.detectKey(st.an, st.segs);
   st.key = k.best; st.keyInfo = k;
   st.tl = Core.keyTimeline(st.an, st.segs);
+  if (st.semi) { // morceau transposé : accords et tonalités décalés d'autant de demi-tons
+    const sh = p => ((p + st.semi) % 12 + 12) % 12;
+    st.segs = st.segs.map(g => g.root >= 0 ? { ...g, root: sh(g.root), pcs: g.pcs ? g.pcs.map(sh) : g.pcs } : g);
+    const tk = x => x && { ...x, tonic: sh(x.tonic), id: sh(x.tonic) * 2 + (x.mode === 'min' ? 1 : 0) };
+    st.keyInfo = { ...st.keyInfo, best: tk(st.keyInfo.best), ranked: st.keyInfo.ranked.map(tk) };
+    st.key = st.keyInfo.best; st.tl = st.tl.map(tk);
+  }
   render();
 }
 
@@ -2276,7 +2289,7 @@ function render() {
   if (!st.passSet) { $('pa').value = '0:00'; $('pb').value = fmt(Math.min(60, d)); st.passSet = true; } showLen();
   updTime();
   showNow(st.segs.find(s => s.root >= 0), null);
-  st.kLoc = null; setKline(); accSetup(); tStep = 0; tShow(); renderRoll(-1, 0); $('mini').classList.remove('hide'); keepBtn();
+  st.kLoc = null; setKline(); accSetup(); if (!st.semi) tStep = 0; tShow(); kShow(); renderRoll(-1, 0); $('mini').classList.remove('hide'); keepBtn();
 }
 function setKline(lk) {
   if (!st.key) return;
@@ -2390,7 +2403,8 @@ const realSegs = () => st.segs.map((s, i) => ({ s, i })).filter(o => o.s.root >=
 function voicedNotes(sg, k) { // notes de la main droite dans l'ordre joué, puis la basse
   const v = vxOf(sg), fl = k ? Core.useFlats(k.tonic, k.mode) : false, iv = Core.TYPES[sg.type].iv;
   const cl = m => { const j = iv.indexOf(((m - sg.root) % 12 + 12) % 12); return j === 1 ? 'n3' : j === 3 ? 'n7' : ''; };
-  return v.md.map(m => `<i class="${cl(m)}">${esc(Core.noteName(m % 12, fl))}</i>`).join(' ') + ' <i>/ ' + esc(Core.noteName(v.b % 12, fl)) + '</i>';
+  const sp = spellChord(sg, k).notes, nm = m => { const j = iv.indexOf(((m - sg.root) % 12 + 12) % 12); return j >= 0 ? sp[j] : Core.noteName(m % 12, fl); };
+  return v.md.map(m => `<i class="${cl(m)}">${esc(nm(m))}</i>`).join(' ') + ' <i>/ ' + esc(nm(v.b)) + '</i>';
 }
 function renderRoll(i, t) {
   const R = realSegs(); if (!R.length) { $('roll').classList.add('hide'); return; }
@@ -2537,18 +2551,33 @@ let volG = 0; try { const v = localStorage.getItem('tona_vol'); if (v != null) v
 function volShow() { [...$('vol').querySelectorAll('button')].forEach(b => b.classList.toggle('on', +b.dataset.g === volG)); }
 function applyVol() {
   volShow(); if (!st.buf || !st.baseUrl) return;
-  let url = st.baseUrl;
-  if (volG !== 1) {
-    const d = monoOf(st.buf), p = peakOf(d), g = volG === 0 ? Math.min(20, 0.95 / Math.max(p, 1e-4)) : volG;
-    if (g > 1.05) { if (st.ampUrl) { try { URL.revokeObjectURL(st.ampUrl); } catch (e) {} } st.ampUrl = URL.createObjectURL(wavOf(amplify(d, g), st.buf.sampleRate)); url = st.ampUrl; st.ampG = g; }
-  }
-  if (url === st.url) return;
+  let url = st.baseUrl, ratio = 1;
+  const key = volG + ':' + (st.semi || 0);
+  if (key === st.sndKey && st.url) return;
   const was = st.playing, t = now(); if (was) stopPlay();
+  if (volG !== 1 || st.semi) {
+    // transposition : le son est rééchantillonné (plus aigu et plus rapide), puis le lecteur le ralentit d'autant en gardant la hauteur
+    let d = monoOf(st.buf);
+    if (st.semi) { ratio = Math.pow(2, st.semi / 12); d = resampleBy(d, ratio); }
+    const p = peakOf(d), g = volG === 1 ? 1 : volG === 0 ? Math.min(20, 0.95 / Math.max(p, 1e-4)) : volG;
+    if (g > 1.05) d = amplify(d, g); else if (st.semi && d === st.buf.getChannelData(0)) d = d.slice();
+    if (g > 1.05 || st.semi) { if (st.ampUrl) { try { URL.revokeObjectURL(st.ampUrl); } catch (e) {} } st.ampUrl = URL.createObjectURL(wavOf(d, st.buf.sampleRate)); url = st.ampUrl; st.ampG = g; } else ratio = 1;
+  }
+  st.sndKey = key; st.ratio = ratio;
   st.url = url; if (st.el) st.el.src = url; st.pos = t;
-  if (was) startPlay(t);
+  if (was) startPlay(t); else tApply();
 }
 $('vol').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; volG = +b.dataset.g; try { localStorage.setItem('tona_vol', String(volG)); } catch (er) {} applyVol(); });
 volShow();
+function resampleBy(d, r) { // lecture r fois plus rapide (interpolation cubique)
+  const n = Math.floor(d.length / r), y = new Float32Array(n), L = d.length - 1;
+  for (let i = 0; i < n; i++) {
+    const p = i * r, j = Math.floor(p), f = p - j;
+    const a = d[Math.max(0, j - 1)], b = d[j], c = d[Math.min(L, j + 1)], e = d[Math.min(L, j + 2)];
+    y[i] = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - e + f * (3 * (b - c) + e - a)));
+  }
+  return y;
+}
 function wavOf(d, sr) { // mono 16 bits
   const n = d.length, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
   const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
@@ -2557,12 +2586,13 @@ function wavOf(d, sr) { // mono 16 bits
   for (let i = 0; i < n; i++) v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, d[i])) * 32767, true);
   return new Blob([b], { type: 'audio/wav' });
 }
-function now() { return st.playing && st.el ? st.el.currentTime : st.pos; }
+function now() { return st.playing && st.el ? st.el.currentTime * (st.ratio || 1) : st.pos; }
 function startPlay(at) {
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   const el = audioEl(); at = Math.max(0, at || 0);
-  try { el.currentTime = at; } catch (e) {}
-  if (el.readyState < 1) el.addEventListener('loadedmetadata', () => { try { el.currentTime = at; } catch (e) {} }, { once: true });
+  const fa = at / (st.ratio || 1);
+  try { el.currentTime = fa; } catch (e) {}
+  if (el.readyState < 1) el.addEventListener('loadedmetadata', () => { try { el.currentTime = fa; } catch (e) {} }, { once: true });
   tApply();
   const p = el.play();
   if (p && p.catch) p.catch(err => { console.error(err); st.playing = false; $('pp').textContent = '▶ Lecture'; status('Le son n\u2019a pas pu démarrer : touchez de nouveau « Lecture ».', null); });
@@ -2584,14 +2614,47 @@ function tShow() {
 function tApply() {
   const el = audioEl(), r = tRate();
   try { el.preservesPitch = true; el.webkitPreservesPitch = true; el.mozPreservesPitch = true; } catch (e) {}
-  el.playbackRate = r; el.defaultPlaybackRate = r; tShow();
+  el.playbackRate = r / (st.ratio || 1); el.defaultPlaybackRate = el.playbackRate; tShow();
 }
 tShow(); $('keep').classList.add('hide');
 $('tdn').addEventListener('click', () => { tStep++; tApply(); });
+// changer la tonalité du morceau pour le jouer : de −6 à +6 demi-tons
+function kShow() {
+  const sm = st.semi || 0;
+  if (!st.buf || !st.key) { $('kval').innerHTML = '<small>après import</small>'; ['kdn', 'kup', 'k0'].forEach(i => $(i).disabled = true); return; }
+  $('kval').innerHTML = (sm ? (sm > 0 ? '+' : '−') + Math.abs(sm) + ' · ' : '') + esc(Core.keyName(st.key).lettre) + (sm ? '' : ' <small>original</small>');
+  $('kdn').disabled = sm <= -6; $('kup').disabled = sm >= 6; $('k0').disabled = !sm;
+}
+function setSemi(v) {
+  if (!st.buf) return;
+  st.semi = Math.max(-6, Math.min(6, v));
+  const t = now(), was = st.playing;
+  compute(); // accords, tonalité, clavier, grilles
+  if (st.score) { $('score').classList.add('hide'); st.score = null; $('pinfo').textContent = 'Tonalité changée : touchez «\u00a0Créer la partition\u00a0» pour la refaire dans la nouvelle tonalité.'; }
+  status('Transposition du son en cours…', 0.5);
+  setTimeout(() => { applyVol(); status('Morceau en ' + Core.keyName(st.key).lettre + (st.semi ? ' (' + (st.semi > 0 ? '+' : '−') + Math.abs(st.semi) + ' demi-ton' + (Math.abs(st.semi) > 1 ? 's' : '') + ')' : ', tonalité originale') + '.', null); lastIdx = -2; follow(now()); }, 30);
+  kShow();
+}
+// retour à la présentation de base : lecture arrêtée, panneaux et aides fermés, tempo et tonalité d'origine, haut de page ; le morceau chargé et les morceaux gardés restent
+$('homeB').addEventListener('click', () => {
+  stopPlay();
+  document.querySelectorAll('.help.open').forEach(h => h.classList.remove('open'));
+  document.querySelectorAll('.ib[data-h].on').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); });
+  $('lib').classList.add('hide'); $('libB').classList.remove('on'); $('libB').setAttribute('aria-expanded', 'false');
+  for (const [t, i] of [['barsT', 'barsIn'], ['seqT', 'seqIn']]) if (!$(i).classList.contains('hide')) $(t).click();
+  if ($('howto')) $('howto').open = false;
+  tStep = 0; tApply();
+  if (st.semi) setSemi(0);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('kdn').addEventListener('click', () => setSemi((st.semi || 0) - 1));
+$('kup').addEventListener('click', () => setSemi((st.semi || 0) + 1));
+$('k0').addEventListener('click', () => setSemi(0));
+kShow();
 $('tup').addEventListener('click', () => { tStep = Math.max(0, tStep - 1); tApply(); });
 function stopPlay() {
   st.hit = null; st.ck = null; patShow(null);
-  if (st.el && st.playing) { st.pos = st.el.currentTime; st.el.pause(); }
+  if (st.el && st.playing) { st.pos = st.el.currentTime * (st.ratio || 1); st.el.pause(); }
   st.playing = false; $('pp').textContent = '▶ Lecture';
 }
 $('pp').addEventListener('click', () => { if (!st.buf) return; if (st.playing) stopPlay(); else startPlay(st.pos); });
@@ -2823,7 +2886,7 @@ function beatTicks(tune, beatLen, nb) {
 }
 function drawScore() {
   if (!st.notes) return;
-  const r = Partition.build(st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, style: pst.style, lyrics: pst.lyr, lyrShift: pst.lsh, perLine: perLine() });
+  const r = Partition.build(st.semi ? st.notes.map(n => ({ ...n, m: n.m + st.semi })) : st.notes, st.segs, st.keyInfo.best, { t0: pst.t0, t1: pst.t1, bpm: pst.bpm || 0, meter: pst.meter, mode: pst.mode, style: pst.style, lyrics: pst.lyr, lyrShift: pst.lsh, perLine: perLine() });
   st.score = r; pst.bpm = r.bpm;
   $('pstyle').classList.toggle('hide', pst.mode !== 'acc');
   [...$('pstyle').children].forEach(c => c.classList.toggle('on', c.dataset.v === r.style));
@@ -3003,7 +3066,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD36_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD37_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
