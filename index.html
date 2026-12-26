@@ -165,6 +165,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 .pat .L{background:#2a6fdb55;font-weight:700}.pat .M{background:#ffffff33;font-weight:700}
 .pat .on{outline:2px solid var(--acc);outline-offset:-1px}.pat .cur{box-shadow:inset 0 -3px 0 var(--acc)}
 .pat .info{grid-column:1/-1;background:none;text-align:left;color:#d9d1f5;font-size:13px;white-space:normal}
+.tempo output{min-width:6.5em;text-align:center;color:#fff;font-weight:700}.tempo output small{font-weight:400;color:#d9d1f5}
 .vol{display:inline-flex;align-items:center;gap:4px;background:#ffffff14;border-radius:12px;padding:3px 3px 3px 10px;color:#d9d1f5;font-size:14px}
 .vol button{border:0;background:none;color:#fff;font:600 14px Inter,sans-serif;min-height:38px;padding:0 10px;border-radius:9px;cursor:pointer}.vol button.on{background:#fff;color:var(--band)}
 .lvl{height:12px;background:#ffffff22;border-radius:6px;overflow:hidden;margin:10px 4px 0;position:relative}.lvl b{display:block;height:100%;width:0;background:linear-gradient(90deg,#2E7D32,#7ee08a 60%,#ffa726 85%,#d32f2f);transition:width .15s}.lvlt{font-size:13px;color:#d9d1f5;margin:4px 4px 0}
@@ -187,7 +188,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD27_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD28_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -200,6 +201,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
   <div class="small imphelp help" id="imphelp">
    <p style="margin:0 0 6px"><b>Vidéo YouTube sur l'iPhone :</b> faites un enregistrement de l'écran pendant que la vidéo joue. Ensuite, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel ». Choisissez la vidéo : l'analyse démarre.</p>
    <p style="margin:0 0 6px"><b>Morceau entier au micro :</b> la barre de niveau sous le clavier montre si le son arrive assez fort (vert, idéalement jusqu'à l'orange). L'enregistrement est amplifié tout seul avant l'analyse. Touchez « Écouter au micro » au début du morceau et « Arrêter l'écoute » à la fin (jusqu'à 12 minutes). L'appli analyse tout l'enregistrement et le garde dans « Mes morceaux ».</p>
+   <p style="margin:0 0 6px"><b>Tempo :</b> « −10 » ralentit l'écoute de 10 temps par minute à chaque toucher, sans changer la hauteur des notes, pour apprendre à son rythme. Le clavier et la grille suivent. « +10 » revient vers le tempo original.</p>
    <p style="margin:0 0 6px"><b>Rythme :</b> pendant la lecture, le clavier frappe les notes au rythme choisi (ballade, pompe, arpège ou croches ; « auto » choisit d'après la mesure et le tempo du morceau). Les notes à jouer s'allument, celles de l'accord en attente restent pâles. La grille MG / MD sous le clavier montre le motif temps par temps.</p>
    <p style="margin:0"><b>Jouer avec le morceau :</b> le clavier montre la main gauche (la basse, à gauche du trait orange) et la main droite (l'accord, à droite), avec le renversement qui demande le moins de déplacement d'un accord au suivant. Touchez « Lecture » sous le clavier. Les accords défilent : l'accord joué est en blanc, les suivants à sa droite et des points orange annoncent sur le clavier les notes du prochain accord. « Volume » sous le clavier amplifie le son : « auto » le monte au plus fort sans saturer, « ×2 » et « ×4 » le multiplient. Le clavier reste en haut de l'écran pendant l'écoute (bouton « 📌 Clavier fixé en haut »). Pour un morceau importé, « ☆ Garder le morceau » le range dans « Mes morceaux ».</p>
   </div>
@@ -227,6 +229,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
    <div class="mini hide" id="mini">
     <button class="btn main" id="pp2" type="button">▶ Lecture</button>
     <span class="time" id="time2">0:00 / 0:00</span>
+    <span class="vol tempo" id="tempo" role="group" aria-label="Tempo d'écoute">Tempo<button type="button" id="tdn" aria-label="Tempo plus lent de 10">−10</button><output id="tval">original</output><button type="button" id="tup" aria-label="Tempo plus rapide de 10">+10</button></span>
     <span class="vol" id="vol" role="group" aria-label="Volume d'écoute">Volume<button type="button" data-g="1">normal</button><button type="button" data-g="0">auto</button><button type="button" data-g="2">×2</button><button type="button" data-g="4">×4</button></span>
     <button class="btn alt" id="pin" type="button" aria-pressed="true">📌 Clavier fixé en haut</button>
     <button class="btn alt" id="keep" type="button">☆ Garder le morceau</button>
@@ -312,7 +315,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD27_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD28_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -2208,7 +2211,7 @@ function render() {
   if (!st.passSet) { $('pa').value = '0:00'; $('pb').value = fmt(Math.min(60, d)); st.passSet = true; } showLen();
   updTime();
   showNow(st.segs.find(s => s.root >= 0), null);
-  st.kLoc = null; setKline(); accSetup(); renderRoll(-1, 0); $('mini').classList.remove('hide'); keepBtn();
+  st.kLoc = null; setKline(); accSetup(); tStep = 0; tShow(); renderRoll(-1, 0); $('mini').classList.remove('hide'); keepBtn();
 }
 function setKline(lk) {
   if (!st.key) return;
@@ -2495,11 +2498,29 @@ function startPlay(at) {
   const el = audioEl(); at = Math.max(0, at || 0);
   try { el.currentTime = at; } catch (e) {}
   if (el.readyState < 1) el.addEventListener('loadedmetadata', () => { try { el.currentTime = at; } catch (e) {} }, { once: true });
+  tApply();
   const p = el.play();
   if (p && p.catch) p.catch(err => { console.error(err); st.playing = false; $('pp').textContent = '▶ Lecture'; status('Le son n\u2019a pas pu démarrer : touchez de nouveau « Lecture ».', null); });
   st.playing = true; $('pp').textContent = '❚❚ Pause';
   tick();
 }
+// tempo d'apprentissage : plus lent que l'original par pas de 10 temps par minute, sans changer la hauteur du son
+let tStep = 0;
+function tBase() { return st.rh && st.rh.bpm ? Math.round(st.rh.bpm) : 0; }
+function tRate() { const b = tBase(); return b ? Math.max(0.25, (b - 10 * tStep) / b) : Math.max(0.3, 1 - 0.1 * tStep); }
+function tShow() {
+  const b = tBase();
+  $('tval').innerHTML = tStep === 0 ? (b ? b + ' <small>original</small>' : 'original') : (b ? (b - 10 * tStep) + ' <small>' + Math.round(tRate() * 100) + '\u00a0%</small>' : Math.round(tRate() * 100) + '\u00a0%');
+  $('tup').disabled = tStep === 0;
+  const lim = b ? Math.floor((b - 30) / 10) : 7; $('tdn').disabled = tStep >= lim;
+}
+function tApply() {
+  const el = audioEl(), r = tRate();
+  try { el.preservesPitch = true; el.webkitPreservesPitch = true; el.mozPreservesPitch = true; } catch (e) {}
+  el.playbackRate = r; el.defaultPlaybackRate = r; tShow();
+}
+$('tdn').addEventListener('click', () => { tStep++; tApply(); });
+$('tup').addEventListener('click', () => { tStep = Math.max(0, tStep - 1); tApply(); });
 function stopPlay() {
   st.hit = null; st.ck = null; patShow(null);
   if (st.el && st.playing) { st.pos = st.el.currentTime; st.el.pause(); }
@@ -2902,7 +2923,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD27_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD28_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
