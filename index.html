@@ -155,6 +155,9 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 .roll .rl{align-self:center;font-size:13px;color:#b9aee0;flex:0 0 auto}
 .mini{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .mini .btn{min-height:44px;font-size:15px;padding:0 12px}@media(max-width:480px){.mini .btn{font-size:14px;padding:0 10px}}
+.vol{display:inline-flex;align-items:center;gap:4px;background:#ffffff14;border-radius:12px;padding:3px 3px 3px 10px;color:#d9d1f5;font-size:14px}
+.vol button{border:0;background:none;color:#fff;font:600 14px Inter,sans-serif;min-height:38px;padding:0 10px;border-radius:9px;cursor:pointer}.vol button.on{background:#fff;color:var(--band)}
+.lvl{height:12px;background:#ffffff22;border-radius:6px;overflow:hidden;margin:10px 4px 0;position:relative}.lvl b{display:block;height:100%;width:0;background:linear-gradient(90deg,#2E7D32,#7ee08a 60%,#ffa726 85%,#d32f2f);transition:width .15s}.lvlt{font-size:13px;color:#d9d1f5;margin:4px 4px 0}
 .mini .time{color:#d9d1f5;font-variant-numeric:tabular-nums}
 .lib{margin-top:14px;background:#ffffff14;border-radius:16px;padding:12px 14px}
 .lib h2{color:#fff;font-size:20px;margin:0 0 8px}
@@ -174,7 +177,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD24_26DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD25_26DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="acts">
@@ -186,8 +189,8 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
   </div>
   <div class="small imphelp help" id="imphelp">
    <p style="margin:0 0 6px"><b>Vidéo YouTube sur l'iPhone :</b> faites un enregistrement de l'écran pendant que la vidéo joue. Ensuite, touchez « Importer un morceau », « Photothèque », puis « Options » en haut et « Actuel ». Choisissez la vidéo : l'analyse démarre.</p>
-   <p style="margin:0 0 6px"><b>Morceau entier au micro :</b> touchez « Écouter au micro » au début du morceau et « Arrêter l'écoute » à la fin (jusqu'à 12 minutes). L'appli analyse tout l'enregistrement et le garde dans « Mes morceaux ».</p>
-   <p style="margin:0"><b>Jouer avec le morceau :</b> touchez « Lecture » sous le clavier. Les accords défilent : l'accord joué est en blanc, les suivants à sa droite et des points orange annoncent sur le clavier les notes du prochain accord. Le clavier reste en haut de l'écran pendant l'écoute (bouton « 📌 Clavier fixé en haut »). Pour un morceau importé, « ☆ Garder le morceau » le range dans « Mes morceaux ».</p>
+   <p style="margin:0 0 6px"><b>Morceau entier au micro :</b> la barre de niveau sous le clavier montre si le son arrive assez fort (vert, idéalement jusqu'à l'orange). L'enregistrement est amplifié tout seul avant l'analyse. Touchez « Écouter au micro » au début du morceau et « Arrêter l'écoute » à la fin (jusqu'à 12 minutes). L'appli analyse tout l'enregistrement et le garde dans « Mes morceaux ».</p>
+   <p style="margin:0"><b>Jouer avec le morceau :</b> touchez « Lecture » sous le clavier. Les accords défilent : l'accord joué est en blanc, les suivants à sa droite et des points orange annoncent sur le clavier les notes du prochain accord. « Volume » sous le clavier amplifie le son : « auto » le monte au plus fort sans saturer, « ×2 » et « ×4 » le multiplient. Le clavier reste en haut de l'écran pendant l'écoute (bouton « 📌 Clavier fixé en haut »). Pour un morceau importé, « ☆ Garder le morceau » le range dans « Mes morceaux ».</p>
   </div>
   <div id="lib" class="lib hide">
    <h2>Mes morceaux</h2>
@@ -203,10 +206,12 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
    <div class="now"><span class="big" id="nowName">–</span><span class="deg" id="nowDeg"></span><span class="fr" id="nowFr">Aucun morceau chargé</span><span class="nx" id="nowNext"></span></div>
    <svg class="kb" id="kb" viewBox="0 0 700 170" role="img" aria-label="Clavier de piano montrant l'accord en cours"></svg>
    <div class="kline" id="kline">Tonalité : importez un morceau ou écoutez au micro</div>
+   <div id="lvlBox" class="hide"><div class="lvl"><b id="lvl"></b></div><div class="lvlt" id="lvlt">Niveau du micro</div></div>
    <div class="roll hide" id="roll" aria-label="Accords qui arrivent"></div>
    <div class="mini hide" id="mini">
     <button class="btn main" id="pp2" type="button">▶ Lecture</button>
     <span class="time" id="time2">0:00 / 0:00</span>
+    <span class="vol" id="vol" role="group" aria-label="Volume d'écoute">Volume<button type="button" data-g="1">normal</button><button type="button" data-g="0">auto</button><button type="button" data-g="2">×2</button><button type="button" data-g="4">×4</button></span>
     <button class="btn alt" id="pin" type="button" aria-pressed="true">📌 Clavier fixé en haut</button>
     <button class="btn alt" id="keep" type="button">☆ Garder le morceau</button>
     <button class="btn alt del hide" id="unkeep" type="button">🗑 Supprimer de Mes morceaux</button>
@@ -290,7 +295,7 @@ body.pin.playing .now{margin-bottom:4px}body.pin.playing .now .big{font-size:cla
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD24_26DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD25_26DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -2031,9 +2036,10 @@ function showSong(tags, fname) {
   $('songS').textContent = src === 'nom du fichier' ? 'D\u2019après le nom du fichier (le fichier ne contient pas d\u2019étiquette titre et interprète)' : 'D\u2019après l\u2019étiquette du fichier';
 }
 async function analyzeBuffer(buf, name) {
-  if (st.url) { try { URL.revokeObjectURL(st.url); } catch (e) {} }
+  for (const u of [st.baseUrl, st.ampUrl]) if (u) { try { URL.revokeObjectURL(u); } catch (e) {} }
+  st.ampUrl = null;
   st.srcBlob = st.pendingBlob || wavBlob(buf); st.pendingBlob = null; st.libId = st.pendingLib || null; st.pendingLib = null;
-  st.url = st.pendingUrl || URL.createObjectURL(st.srcBlob); st.pendingUrl = null; if (st.el) st.el.src = st.url;
+  st.url = st.baseUrl = st.pendingUrl || URL.createObjectURL(st.srcBlob); st.pendingUrl = null; if (st.el) st.el.src = st.url;
   pst.meter = 0; pst.bpm0 = 0; st.rh = null; st.bars = []; st.buf = buf; st.pos = 0; st.notes = null; st.score = null; st.passSet = false; markA = null; $('mark').textContent = 'Partition : début ici';
   ['score', 'popts'].forEach(i => $(i).classList.add('hide')); $('pinfo').textContent = '';
   status('Préparation du son…', 0.05);
@@ -2052,6 +2058,7 @@ async function analyzeBuffer(buf, name) {
   // la partition part de la mesure entendue (6/8 : tempo en noire pointée)
   pst.meter = st.rh ? (st.rh.meter === '3/4' ? 3 : /8$/.test(st.rh.meter) ? 6 : 4) : 0; pst.bpm0 = st.rh && pst.meter === 6 ? st.rh.bpm : 0;
   compute();
+  try { applyVol(); } catch (e) { console.error(e); }
   const tu = st.an.tuning * 100;
   status('« ' + name + ' » : ' + fmt(buf.duration) + ' analysées' + (Math.abs(tu) > 12 ? ' · diapason décalé de ' + (tu > 0 ? '+' : '') + tu.toFixed(0) + ' centièmes de demi-ton' : '') + '. Touchez Lecture pour suivre les accords.', null);
 }
@@ -2298,8 +2305,29 @@ function audioEl() {
   return st.el;
 }
 function wavUrl(buf) { return URL.createObjectURL(wavBlob(buf)); }
-function wavBlob(buf) { // mono 16 bits, pour un enregistrement du micro
-  const d = buf.getChannelData(0), n = d.length, sr = buf.sampleRate, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
+function wavBlob(buf) { return wavOf(buf.getChannelData(0), buf.sampleRate); }
+// amplification : gain puis limiteur doux (pas de saturation brutale)
+function peakOf(d) { const step = Math.max(1, Math.floor(d.length / 200000)), a = []; for (let i = 0; i < d.length; i += step) a.push(Math.abs(d[i])); a.sort((x, y) => x - y); return a[Math.floor(a.length * 0.999)] || a[a.length - 1] || 0; }
+function amplify(d, g) { const y = new Float32Array(d.length), T = 0.7; for (let i = 0; i < d.length; i++) { let v = d[i] * g; const av = Math.abs(v); if (av > T) v = Math.sign(v) * (T + (1 - T) * Math.tanh((av - T) / (1 - T))); y[i] = v; } return y; }
+function monoOf(buf) { const n = buf.length, c = buf.numberOfChannels; if (c === 1) return buf.getChannelData(0); const y = new Float32Array(n); for (let k = 0; k < c; k++) { const d = buf.getChannelData(k); for (let i = 0; i < n; i++) y[i] += d[i] / c; } return y; }
+let volG = 0; try { const v = localStorage.getItem('tona_vol'); if (v != null) volG = +v; } catch (e) {}
+function volShow() { [...$('vol').querySelectorAll('button')].forEach(b => b.classList.toggle('on', +b.dataset.g === volG)); }
+function applyVol() {
+  volShow(); if (!st.buf || !st.baseUrl) return;
+  let url = st.baseUrl;
+  if (volG !== 1) {
+    const d = monoOf(st.buf), p = peakOf(d), g = volG === 0 ? Math.min(20, 0.95 / Math.max(p, 1e-4)) : volG;
+    if (g > 1.05) { if (st.ampUrl) { try { URL.revokeObjectURL(st.ampUrl); } catch (e) {} } st.ampUrl = URL.createObjectURL(wavOf(amplify(d, g), st.buf.sampleRate)); url = st.ampUrl; st.ampG = g; }
+  }
+  if (url === st.url) return;
+  const was = st.playing, t = now(); if (was) stopPlay();
+  st.url = url; if (st.el) st.el.src = url; st.pos = t;
+  if (was) startPlay(t);
+}
+$('vol').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; volG = +b.dataset.g; try { localStorage.setItem('tona_vol', String(volG)); } catch (er) {} applyVol(); });
+volShow();
+function wavOf(d, sr) { // mono 16 bits
+  const n = d.length, b = new ArrayBuffer(44 + 2 * n), v = new DataView(b);
   const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + 2 * n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, sr, true); v.setUint32(28, 2 * sr, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, 2 * n, true);
@@ -2716,7 +2744,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD24_26DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_MOD25_26DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -2839,11 +2867,16 @@ function stopMic(silent) {
   if (!mic) return;
   clearInterval(mic.timer); mic.stream.getTracks().forEach(t => t.stop()); try { mic.srcNode.disconnect(); mic.rec.disconnect(); } catch (e) {}
   const m = mic; mic = null; st.micOn = false; $('mic').classList.remove('on'); $('mic').textContent = 'Écouter au micro';
+  $('lvlBox').classList.add('hide');
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // l'iPhone rend le haut-parleur à pleine puissance
   const n = m.chunks.reduce((a, c) => a + c.length, 0);
   if (silent || n < m.sr * 8) { if (!silent) status('Écoute arrêtée.', null); return; }
   // l'enregistrement devient un morceau importé : accords, tonalité et partition
   const buf = st.ctx.createBuffer(1, n, m.sr), d = buf.getChannelData(0); let o = 0;
   for (const c of m.chunks) { d.set(c, o); o += c.length; }
+  // enregistrement amplifié au plus fort sans saturer (micro de l'iPhone souvent faible de loin)
+  const pk = peakOf(d), g = Math.min(30, 0.9 / Math.max(pk, 1e-4));
+  if (g > 1.1) d.set(amplify(d, g));
   const x = new Date(), nm = 'Enregistrement du micro du ' + x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ' + x.getHours() + '\u00a0h\u00a0' + String(x.getMinutes()).padStart(2, '0');
   showSong(null, null); analyzeBuffer(buf, nm).then(() => saveCurrent(true)).catch(err => { console.error(err); status("L'enregistrement n'a pas pu être analysé.", null); });
 }
@@ -2858,6 +2891,7 @@ $('mic').addEventListener('click', async () => {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail();
   try {
     const ctx = getCtx(); if (ctx.resume) await ctx.resume();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     const srcNode = ctx.createMediaStreamSource(stream);
     const an = ctx.createAnalyser(); an.fftSize = 16384; srcNode.connect(an);
@@ -2885,7 +2919,10 @@ $('mic').addEventListener('click', async () => {
     mic.timer = setInterval(() => {
       an.getFloatTimeDomainData(data);
       const fr = fa.analyze(data, 0);
-      if (fr.rms < 0.004) { status('Enregistrement en cours : ' + fmt(recN / rsr) + '. Le son est trop faible, rapprochez l\u2019iPhone.', null); return; }
+      const db = 20 * Math.log10(Math.max(fr.rms, 1e-6)), lv = Math.max(0, Math.min(1, (db + 60) / 54));
+      $('lvlBox').classList.remove('hide'); $('lvl').style.width = (lv * 100).toFixed(0) + '%';
+      $('lvlt').textContent = lv < 0.25 ? 'Niveau du micro : très faible, rapprochez l\u2019appareil de la source ou montez son volume' : lv < 0.45 ? 'Niveau du micro : faible, l\u2019enregistrement sera amplifié' : lv > 0.92 ? 'Niveau du micro : très fort, éloignez un peu l\u2019appareil' : 'Niveau du micro : bon';
+      if (fr.rms < 0.0015) { status('Enregistrement en cours : ' + fmt(recN / rsr) + '. Le son est trop faible, rapprochez l\u2019iPhone.', null); return; }
       recMsg();
       const cc = Core.compress(fr.c);
       for (let p = 0; p < 12; p++) acc[p] = acc[p] * 0.99 + cc[p];
