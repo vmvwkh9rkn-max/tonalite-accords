@@ -206,7 +206,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. Vos morceaux gardés et leurs titres sont conservés. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD05_27DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD06_27DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="small imphelp help" id="imphelp">
@@ -355,7 +355,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD05_27DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD06_27DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -2563,7 +2563,7 @@ function monoOf(buf) { const n = buf.length, c = buf.numberOfChannels; if (c ===
 let volG = 0; try { const v = localStorage.getItem('tona_vol'); if (v != null) volG = +v; } catch (e) {}
 function volShow() { [...$('vol').querySelectorAll('button')].forEach(b => b.classList.toggle('on', +b.dataset.g === volG)); }
 // son du disque : transposé avec le reste, ou gardé dans sa tonalité d'origine (version test : voix d'origine)
-let voiceOrig = false; try { voiceOrig = STAFF_TEST_EARLY && localStorage.getItem('tona_vorig') !== '0'; } catch (e) {}
+let voiceOrig = false; try { voiceOrig = STAFF_TEST_EARLY && localStorage.getItem('tona_vorig2') === '1'; } catch (e) {}
 function sndSemi() { return voiceOrig ? 0 : (st.semi || 0); }
 function applyVol() {
   volShow(); if (!st.buf || !st.baseUrl) return;
@@ -3085,7 +3085,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD05_27DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD06_27DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -3367,7 +3367,7 @@ function melPlay(t) {
 if (STAFF_TEST) {
   const kvoShow = () => { $('kvo').textContent = voiceOrig ? 'Voix : d\u2019origine' : 'Voix : transposée'; $('kvo').classList.toggle('on', voiceOrig); };
   $('kvo').classList.remove('hide'); kvoShow();
-  $('kvo').addEventListener('click', () => { voiceOrig = !voiceOrig; try { localStorage.setItem('tona_vorig', voiceOrig ? '1' : '0'); } catch (e) {} kvoShow(); applyVol();
+  $('kvo').addEventListener('click', () => { voiceOrig = !voiceOrig; try { localStorage.setItem('tona_vorig2', voiceOrig ? '1' : '0'); } catch (e) {} kvoShow(); applyVol();
     status(voiceOrig ? 'Le disque garde sa tonalité d\u2019origine : seules la mélodie et l\u2019accompagnement (portées, clavier, piano) changent de tonalité.' : 'Le disque est transposé avec la mélodie et l\u2019accompagnement.', null); });
 }
 if (STAFF_TEST) {
