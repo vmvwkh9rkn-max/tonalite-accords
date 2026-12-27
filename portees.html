@@ -36,7 +36,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .now .fr{color:#d9d1f5;font-size:15px}
 .now .nx{margin-left:auto;color:#b9aee0;font-size:14px}
 svg.kb{width:100%;height:auto;display:block}svg.kb.hide{display:none}
-.stf{background:#fff;border-radius:12px;padding:6px 6px 2px;color:#22223a}.stfh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#5b5b78;padding:0 4px 2px}.stfl b{font-weight:800;margin-left:6px}@media(max-width:600px){.stfl{display:none}}.stfh button{border:1.5px solid #5B1F6E55;background:#f3eefa;color:#5B1F6E;border-radius:9px;min-height:32px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer}#stfS svg{display:block;width:100%;height:auto}#stfS .abcjs-chord{fill:#5B1F6E}
+.stf{background:#fff;border-radius:12px;padding:6px 6px 2px;color:#22223a}.stfh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;font-size:12px;color:#5b5b78;padding:0 4px 2px}.stfh .seg em{font-style:normal;color:#5b5b78;padding:0 4px 0 6px;align-self:center}.stfh .seg button{white-space:nowrap}.stfh .seg{display:inline-flex;gap:2px;background:#ecebf6;border-radius:9px;padding:2px}.stfh .seg button{border:0;background:transparent;color:#5B1F6E;min-height:28px;padding:0 8px;font:600 12px Inter,sans-serif;border-radius:7px;cursor:pointer}.stfh .seg button.on{background:#5B1F6E;color:#fff}.stfl b{font-weight:800;margin-left:6px}@media(max-width:600px){.stfl{display:none}}.stfh button{border:1.5px solid #5B1F6E55;background:#f3eefa;color:#5B1F6E;border-radius:9px;min-height:32px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer}#stfS svg{display:block;width:100%;height:auto}#stfS .abcjs-chord{fill:#5B1F6E}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#d9d1f5;margin:8px 4px 0}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .status{margin:14px 2px 0;color:#efe9ff;font-size:15px;min-height:1.5em}
@@ -206,7 +206,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 <header>
  <div class="wrap">
   <div id="upd" class="hide" style="background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;font-weight:600">Une nouvelle version de l'appli est disponible. Vos morceaux gardés et leurs titres sont conservés. <button class="btn alt" id="updb" type="button" style="min-height:40px;margin-left:8px">Mettre à jour</button></div>
-  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD01_27DECE26</div>
+  <div class="ref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD02_27DECE26</div>
   <h1>Tonalité et accords</h1>
   <p class="lead">Faites écouter un morceau : l'appli trouve sa tonalité, les accords qui l'accompagnent avec leur degré et une partition de piano en clé de sol et clé de fa.</p>
   <div class="small imphelp help" id="imphelp">
@@ -250,7 +250,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
    <div class="now"><div class="nl"><span class="big" id="nowName">–</span><span class="big nx" id="nowNext"></span></div><div class="nd"><span class="deg" id="nowDeg"></span><span class="fr" id="nowFr">Aucun morceau chargé</span></div></div>
    <div class="hands" id="hands"><span id="handL">Main gauche : basse</span><span id="handR">Main droite : accord</span></div>
    <svg class="kb" id="kb" viewBox="0 0 700 170" role="img" aria-label="Clavier de piano montrant l'accord en cours"></svg>
-   <div class="stf hide" id="stf"><div class="stfh"><span id="stfInfo"></span><span class="stfl"><b style="color:#1f4fd1">F</b> fondamentale <b style="color:#2E7D32">3</b> tierce <b style="color:#E65100">5</b> quinte <b style="color:#d32f2f">7</b> septième</span><button type="button" id="melB">♪ Écrire la mélodie</button></div><div id="stfS" aria-label="Trois portées : mélodie, accords, basse"></div></div>
+   <div class="stf hide" id="stf"><div class="stfh"><span id="stfInfo"></span><span class="seg hide" id="earsel" role="group" aria-label="Ce que vous entendez"><em>Écoute</em><button type="button" data-e="disc">Chant du disque</button><button type="button" data-e="piano">Mélodie au piano</button><button type="button" data-e="both">Les deux</button></span><span class="stfl"><b style="color:#1f4fd1">F</b> fondamentale <b style="color:#2E7D32">3</b> tierce <b style="color:#E65100">5</b> quinte <b style="color:#d32f2f">7</b> septième</span><button type="button" id="melB">♪ Écrire la mélodie</button></div><div id="stfS" aria-label="Trois portées : mélodie, accords, basse"></div></div>
    </div>
    </div>
    <div id="lvlBox" class="hide"><div class="lvl"><b id="lvl"></b></div><div class="lvlt" id="lvlt">Niveau du micro</div></div>
@@ -355,7 +355,7 @@ body.pin.playing .stage{margin-top:0;padding:8px 10px 8px}
 
 
  <section id="part" class="hide">
-  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD01_27DECE26</div>
+  <div class="pref">PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD02_27DECE26</div>
   <h2>Partition piano <button class="ib" type="button" data-h="parthelp" aria-expanded="false">ⓘ Infos</button></h2>
   <p class="small help" id="parthelp">Trois portées : la mélodie, puis une proposition d'accompagnement avec les accords à la main droite (clé de sol) et les notes de basse à la main gauche (clé de fa). Choisissez le début et la fin du passage, en minutes et secondes, ou touchez « Ici » pendant l'écoute pour prendre le moment entendu, puis touchez « Créer la partition ». Le calcul prend environ le temps du passage sur un iPhone récent.</p>
   <div class="opts">
@@ -2606,6 +2606,7 @@ function startPlay(at) {
   try { el.currentTime = fa; } catch (e) {}
   if (el.readyState < 1) el.addEventListener('loadedmetadata', () => { try { el.currentTime = fa; } catch (e) {} }, { once: true });
   tApply();
+  if (STAFF_TEST) { earApply(); mp.lastT = -1; try { getCtx().resume(); } catch (e) {} }
   const p = el.play();
   if (p && p.catch) p.catch(err => { console.error(err); st.playing = false; $('pp').textContent = '▶ Lecture'; status('Le son n\u2019a pas pu démarrer : touchez de nouveau « Lecture ».', null); });
   st.playing = true; $('pp').textContent = '❚❚ Pause';
@@ -2668,6 +2669,7 @@ function stopPlay() {
   st.hit = null; st.ck = null; patShow(null);
   if (st.el && st.playing) { st.pos = st.el.currentTime * (st.ratio || 1); st.el.pause(); }
   st.playing = false; $('pp').textContent = '▶ Lecture';
+  if (STAFF_TEST) melStop();
 }
 $('pp').addEventListener('click', () => { if (!st.buf) return; if (st.playing) stopPlay(); else startPlay(st.pos); });
 $('pp2').addEventListener('click', () => $('pp').click());
@@ -2754,7 +2756,7 @@ function follow(t) {
   const c = document.querySelector(`.chip[data-i="${i}"]`);
   if (c) { c.classList.add('cur'); if (st.playing && mayScroll()) { const r = c.getBoundingClientRect(); if (r.height && (r.top < 0 || r.bottom > innerHeight) && r.top > -innerHeight && r.bottom < 2 * innerHeight) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
 }
-function tick() { if (!st.playing) return; updTime(); follow(now()); followBars(now()); followScore(now()); requestAnimationFrame(tick); }
+function tick() { if (!st.playing) return; updTime(); follow(now()); if (STAFF_TEST) melPlay(now()); followBars(now()); followScore(now()); requestAnimationFrame(tick); }
 
 // ---------- Partition ----------
 const LIBS = { tf: 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js', abc: 'https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js' };
@@ -3079,7 +3081,7 @@ $('lalign').addEventListener('click', async () => {
 });
 
 // ---------- Nouvelle version (appli ouverte depuis GitHub) ----------
-const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD01_27DECE26';
+const MYREF = 'PIANO_DETECTEUR_TONALITE_ACCORDS_APPLI_PORTEES_TEST_MOD02_27DECE26';
 async function checkUpdate() {
   if (framed || !/^https?:/.test(location.protocol)) return;
   try {
@@ -3114,7 +3116,7 @@ function stfLayout() {
   if ($('viewB')) $('viewB').textContent = stfView ? '🎹 Clavier' : '𝄞 Trois portées';
   return on;
 }
-function stfBarsPerPage() { const w = $('stfS').clientWidth || 700; return w >= 640 ? 4 : w >= 420 ? 3 : 2; }
+function stfBarsPerPage() { const w = $('stfS').clientWidth || 700; return w >= 520 ? 4 : w >= 380 ? 3 : 2; }
 // grille du morceau : 1 case = croche (2 par temps), 3 par temps en 6/8 ou 12/8
 function stfGeom() {
   const R = st.rh, d0 = R.downbeat || 0, B = R.beats.slice(d0);
@@ -3235,16 +3237,16 @@ function stfDraw(page) {
   });
   // barres de mesure plus épaisses que les traits des temps
   svg.querySelectorAll('.abcjs-bar').forEach(e => { e.setAttribute('stroke', '#22223a'); e.setAttribute('stroke-width', '1.3'); });
-  // 5e mesure : aperçu pâle de la première mesure de la page suivante
-  if (nb > nb0 && bars[nb0] && bars[nb0].x0 != null) {
-    const x0 = bars[nb0].x0, vbw = svg.viewBox.baseVal.width, o = document.createElementNS(NS, 'rect');
-    o.setAttribute('x', x0 + 1.5); o.setAttribute('y', 0); o.setAttribute('width', Math.max(0, vbw - x0 + 40)); o.setAttribute('height', svg.viewBox.baseVal.height + 40);
-    o.setAttribute('fill', '#ffffff'); o.setAttribute('stroke', 'none'); o.setAttribute('opacity', '0.55'); o.setAttribute('class', 'deco'); svg.appendChild(o);
-    label(svg, x0 + 4, top - 21, 'à suivre', { size: 7.5, fill: '#9a9aae', weight: 600, italic: true });
-  }
   fixAccidentals();
   // cadre ajusté à tout le dessin (noms, chiffres, numéros de mesure compris)
   try { const vb = svg.viewBox.baseVal, bx = svg.getBBox(), w = Math.max(vb.width, bx.x + bx.width + 6), h = Math.max(vb.height, bx.y + bx.height + 4); svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`); if (svg.parentNode.classList.contains('abcjs-container')) svg.parentNode.style.paddingBottom = (h / w * 100).toFixed(2) + '%'; } catch (e) {}
+  // 5e mesure : aperçu pâle de la première mesure de la page suivante
+  if (nb > nb0 && bars[nb0] && bars[nb0].x0 != null) {
+    const x0 = bars[nb0].x0, vbw = svg.viewBox.baseVal.width, o = document.createElementNS(NS, 'rect');
+    o.setAttribute('x', x0 + 1.5); o.setAttribute('y', 0); o.setAttribute('width', 4000); o.setAttribute('height', 4000);
+    o.setAttribute('fill', '#ffffff'); o.setAttribute('stroke', 'none'); o.setAttribute('opacity', '0.55'); o.setAttribute('class', 'deco'); svg.appendChild(o);
+    label(svg, x0 + 4, top - 21, 'à suivre', { size: 7.5, fill: '#9a9aae', weight: 600, italic: true });
+  }
   const cur = document.createElementNS(NS, 'rect'); cur.setAttribute('id', 'stfCur'); cur.setAttribute('y', top - 6); cur.setAttribute('width', 2.4); cur.setAttribute('height', bot - top + 12); cur.setAttribute('fill', '#e53935'); cur.setAttribute('stroke', 'none'); cur.setAttribute('opacity', '0.85'); cur.setAttribute('x', -10); svg.appendChild(cur);
   stf.page = page; stf.N = N; stf.G = G;
   melBtn();
@@ -3282,7 +3284,7 @@ if (STAFF_TEST) {
     stf.busy = true; const b = $('melB'); b.disabled = true; b.textContent = 'Mélodie… chargement';
     try {
       const ns = await transcribe(0, st.buf.duration, p => { b.textContent = 'Mélodie… ' + Math.round(p * 100) + ' %'; });
-      st.melNotes = ns; stf.melKey = '';
+      st.melNotes = ns; stf.melKey = ''; earApply();
       if (st.libId) libUpdate(st.libId, { mel: melPack(ns) });
       status('Mélodie écrite : ' + ns.length + ' notes repérées. Elle est proposée d\u2019après le son, à vérifier à l\u2019oreille.', null);
     } catch (e) { console.error(e); status('La mélodie n\u2019a pas pu être écrite (' + e.message + '). Vérifiez la connexion à Internet puis réessayez.', null); }
@@ -3290,6 +3292,48 @@ if (STAFF_TEST) {
   });
   if (stfView) loadScript(LIBS.abc).then(() => { stf.key = ''; if (st.rh) stfFollow(now()); }).catch(() => {});
   let stfRsz = 0; addEventListener('resize', () => { clearTimeout(stfRsz); stfRsz = setTimeout(() => { stf.key = ''; if (st.rh) stfFollow(now()); }, 250); });
+}
+
+// écoute : le disque (chant), la mélodie jouée au piano par l'appli, ou les deux
+let earMode = 'disc'; try { earMode = (STAFF_TEST && localStorage.getItem('tona_ear')) || 'disc'; } catch (e) {}
+const mp = { on: [], next: 0, lastT: -1, gain: null };
+function earShow() { if (!$('earsel')) return; [...$('earsel').children].forEach(b => b.classList.toggle('on', b.dataset.e === earMode)); }
+function earApply() { if (st.el) st.el.muted = STAFF_TEST && earMode === 'piano' && !!st.melNotes; }
+function melStop() { const c = st.ctx; for (const v of mp.on) { try { v.g.gain.cancelScheduledValues(0); v.g.gain.setTargetAtTime(0, c.currentTime, 0.02); v.o.forEach(o => o.stop(c.currentTime + 0.1)); } catch (e) {} } mp.on = []; mp.lastT = -1; }
+function pianoNote(m, at, dur) {
+  const c = getCtx(); if (!mp.gain) { mp.gain = c.createGain(); mp.gain.gain.value = 0.32; mp.gain.connect(c.destination); }
+  const f = 440 * Math.pow(2, (m - 69) / 12), g = c.createGain(), o1 = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain();
+  o1.type = 'triangle'; o1.frequency.value = f; o2.type = 'sine'; o2.frequency.value = 2 * f; g2.gain.value = 0.35;
+  o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(mp.gain);
+  const end = at + Math.max(0.15, dur);
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.9, at + 0.008); g.gain.setTargetAtTime(0.35, at + 0.01, 0.25); g.gain.setTargetAtTime(0, end, 0.08);
+  o1.start(at); o2.start(at); o1.stop(end + 0.5); o2.stop(end + 0.5);
+  const v = { o: [o1, o2], g, end: end + 0.5 }; mp.on.push(v);
+}
+function melPlay(t) {
+  if (!STAFF_TEST || earMode === 'disc' || !st.playing || !st.melNotes || !st.rh) { if (mp.on.length) melStop(); return; }
+  const c = getCtx(); mp.on = mp.on.filter(v => v.end > c.currentTime);
+  const G = stf.G || stfGeom(), mel = stfMelody(G); if (!mel || !mel.length) return;
+  const B = G.B, S = G.S, tOf = s => { const j = Math.max(0, Math.min(B.length - 2, Math.floor(s / S))); return B[j] + (s / S - j) * (B[j + 1] - B[j]); };
+  // saut (recherche, reprise) : on repart de la note qui suit
+  if (mp.lastT < 0 || t < mp.lastT - 0.05 || t > mp.lastT + 1) { melStop(); mp.next = mel.findIndex(e => tOf(e.s) >= t - 0.02); if (mp.next < 0) mp.next = mel.length; }
+  mp.lastT = t;
+  const rate = tRate() || 1;
+  while (mp.next < mel.length) {
+    const e = mel[mp.next], t0 = tOf(e.s); if (t0 > t + 0.25 * rate) break;
+    if (t0 >= t - 0.05) pianoNote(e.p[0], c.currentTime + Math.max(0, (t0 - t) / rate), (tOf(e.s + e.l) - t0) / rate * 0.95);
+    mp.next++;
+  }
+}
+if (STAFF_TEST) {
+  $('earsel').classList.remove('hide'); earShow();
+  $('earsel').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    earMode = b.dataset.e; try { localStorage.setItem('tona_ear', earMode); } catch (er) {}
+    earShow(); earApply(); melStop();
+    if (earMode !== 'disc' && !st.melNotes) status('Pour entendre la mélodie au piano, touchez d\u2019abord «\u00a0♪ Écrire la mélodie\u00a0» au-dessus des portées.', null);
+    try { getCtx().resume(); } catch (er) {}
+  });
 }
 
 // ---------- Mes morceaux : enregistrements gardés sur l'appareil (IndexedDB) ----------
